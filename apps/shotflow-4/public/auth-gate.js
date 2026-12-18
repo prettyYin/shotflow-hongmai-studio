@@ -24,8 +24,8 @@
     overlay.innerHTML = `
       <div style="width:100%;max-width:380px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:32px;box-shadow:0 10px 30px rgba(15,23,42,0.08);">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-          <span style="width:32px;height:32px;border-radius:8px;background:#2563eb;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;">镜</span>
-          <h2 style="margin:0;font-size:18px;color:#0f172a;font-weight:600;">镜策 ShotFlow · 红脉工坊</h2>
+          <span style="width:32px;height:32px;border-radius:8px;background:#2563eb;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;">红</span>
+          <h2 style="margin:0;font-size:18px;color:#0f172a;font-weight:600;">红擎 ShotFlow · 运营极效工坊</h2>
         </div>
         <p style="margin:0 0 22px;font-size:13px;color:#64748b;">请先使用红脉工坊账号登录以进入工作台</p>
         <form id="sf-login-form" style="display:flex;flex-direction:column;gap:14px;">
