@@ -330,8 +330,10 @@ async function handle(m){
 chrome.runtime.onMessage.addListener((m,sender,respond)=>{
  if(sender.id!==chrome.runtime.id||!m)return;
  let u;try{u=new URL(sender.url)}catch{return}
- const panel=sender.frameId===0&&['http://127.0.0.1:3260','http://127.0.0.1:3263'].includes(u.origin)&&
-  u.protocol==='http:'&&u.pathname==='/content-review-lite.html'&&!u.username&&!u.password&&
+ const panelOrigins=['http://127.0.0.1:3260','http://127.0.0.1:3263','http://127.0.0.1:3250','http://localhost:3250','https://shotflow.chandleryin.cn'];
+ const tabOrigin=(()=>{try{return sender.tab?.url?new URL(sender.tab.url).origin:''}catch{return ''}})();
+ const panel=(sender.frameId===0||tabOrigin===u.origin)&&panelOrigins.includes(u.origin)&&
+  (u.protocol==='http:'||u.protocol==='https:')&&u.pathname==='/content-review-lite.html'&&!u.username&&!u.password&&
   (sender.origin===undefined||sender.origin===u.origin);
  const popup=sender.url===chrome.runtime.getURL('popup.html');
  if(!popup&&!(panel&&m.op==='snapshot'))return;
