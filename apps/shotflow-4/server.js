@@ -93,8 +93,9 @@ let workspaceSwitch = Promise.resolve();
 let workspaceModulesStarting;
 function isLocalPageRequest(req) {
   const allowedHosts = [`127.0.0.1:${PORT}`,`localhost:${PORT}`];
+  const allowedOrigins = [`http://${req.headers.host}`,'http://127.0.0.1:3250','http://localhost:3250','https://shotflow.chandleryin.cn'];
   return allowedHosts.includes(req.headers.host) &&
-    req.headers.origin===`http://${req.headers.host}` && !!req.headers['x-shotflow-workspace'];
+    allowedOrigins.includes(req.headers.origin) && !!req.headers['x-shotflow-workspace'];
 }
 const frameRequests = new Map();
 const intakeAudioHashes = new Map();
