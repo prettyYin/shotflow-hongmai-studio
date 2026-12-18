@@ -88,6 +88,9 @@ let contentReviewStarting = false;
 let contentReviewRendering = false;
 let jobTail = Promise.resolve();
 let mediaKitTail = Promise.resolve();
+let visionTail = Promise.resolve();
+let aiTail = Promise.resolve();
+let recognitionTail = Promise.resolve();
 let stateWrite = Promise.resolve();
 let workspaceSwitch = Promise.resolve();
 let workspaceModulesStarting;
@@ -916,6 +919,9 @@ async function createBackgroundJob(type, runner, details = {}) {
     }
   };
   if(type==='mediakit-erase'||type==='finished-materials-import')mediaKitTail=mediaKitTail.catch(()=>{}).then(execute);
+  else if(type==='library-vision'||type==='whole-vision')visionTail=visionTail.catch(()=>{}).then(execute);
+  else if(type==='storyboard-ai')aiTail=aiTail.catch(()=>{}).then(execute);
+  else if(type==='recognition')recognitionTail=recognitionTail.catch(()=>{}).then(execute);
   else jobTail = jobTail.catch(()=>{}).then(execute);
   return job;
 }
