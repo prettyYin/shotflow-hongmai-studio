@@ -1688,6 +1688,53 @@ async function queueLibraryVision(workspace,{all,limit,automatic=false}={}){
     {assetCount:assets.length,visionInputs:assets.map(visionKey)});
   return {job};
 }
+async function queueWholeLibraryVision(workspace, items) {
+  const [apiKey, {model}] = await Promise.all([arkKey(), arkSettings()]);
+  if (!apiKey) return;
+  const targets = (items || []).filter(a => a && !a.description && a.duration >= 0.35 && a.path && a.settingsKey);
+  if (!targets.length) return;
+  await createBackgroundJob('whole-vision', async progress => {
+    for (let i = 0; i < targets.length; i++) {
+      const a = targets[i];
+      await progress(i / targets.length * 95, `正在识别第 ${i + 1}/${targets.length} 条整段素材`);
+      try {
+        const frames = [];
+        for (const ratio of [0.25, 0.65]) {
+          const t = Math.max(0.05, Math.min(a.duration - 0.05, a.duration * ratio));
+          const r = await run(FFMPEG, ['-v','error','-threads','1','-ss',t.toFixed(3),'-i',a.path,'-frames:v','1','-vf','scale=320:-2','-c:v','mjpeg','-f','image2pipe','pipe:1'], {binary:true});
+          if (r.code === 0 && r.stdout.length) {
+            frames.push({type:'image_url', image_url:{url:'data:image/jpeg;base64,' + r.stdout.toString('base64')}});
+          }
+        }
+        if (!frames.length) continue;
+        const resp = await fetch('https://ark.cn-beijing.volces.com/api/v3/chat/completions', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json', 'Authorization':'Bearer ' + apiKey},
+          body: JSON.stringify({
+            model,
+            messages: [{role:'user', content:[...frames, {type:'text', text:'请用一句简短中文（10-25字）描述画面中的主体和核心动作，不要输出序号或多余解释。'}]}],
+            max_tokens: 120
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw Error(data?.error?.message || `HTTP ${resp.status}`);
+        const desc = String(data?.choices?.[0]?.message?.content || '').trim();
+        if (desc) {
+          state.wholeSettings = state.wholeSettings || {};
+          state.wholeSettings[workspace] = state.wholeSettings[workspace] || {};
+          state.wholeSettings[workspace][a.settingsKey] = {
+            ...(state.wholeSettings[workspace][a.settingsKey] || {}),
+            description: desc
+          };
+          await saveState();
+        }
+      } catch (err) {
+        console.warn('整段豆包识别失败', a.name, err.message);
+      }
+    }
+    await progress(100, '整段素材动作描述识别完成');
+  }, {assetCount: targets.length});
+}
 const libraryScans=new Map();
 function scanAndIdentify(workspace,root){
   const key=JSON.stringify([workspace,root]);
@@ -1695,11 +1742,12 @@ function scanAndIdentify(workspace,root){
   const scan=(async()=>{
     const assets=await scanLibrary(root,workspace);
     let vision;
-    try{vision=unified?{message:'本地扫描完成，已按目录和现有标签匹配。'}:await queueLibraryVision(workspace,{all:true,automatic:true})}
+    try{vision=await queueLibraryVision(workspace,{all:true,automatic:true})}
     catch(error){vision={message:'扫描完成，识别未启动。'+error.message,retry:true}}
     const context=workflowContext();
     if(context.workspaceId!==workspace||context.libraryRoot!==root)throw Error('产品已切换，请重新扫描当前产品');
     const featured=await wholeState(context,true);
+    queueWholeLibraryVision(workspace, featured.wholeLibrary).catch(err => console.warn('整段豆包识别未启动', err.message));
     if(unified)stockForLibrary(context,featured.creatorAssets).catch(error=>console.warn('本地画面索引未就绪',error.message));
     return {assets,libraryRoot:root,vision,...featured};
   })().finally(()=>libraryScans.delete(key));
