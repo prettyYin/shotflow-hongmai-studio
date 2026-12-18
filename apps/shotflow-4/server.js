@@ -1639,7 +1639,7 @@ async function readLibraryAssets(root,knownAssets,workspace) {
 async function scanLibrary(root,workspace=state.workspaceId||'default') {
   if(workspace!==(state.workspaceId||'default'))throw Error('产品已切换，请重新选择素材文件夹');
   const sameProduct=products.categoryRoot(state.libraryRoot)===products.categoryRoot(root);
-  const assets=await readLibraryAssets(root,sameProduct?state.assets:[],workspace);
+  const assets=await readLibraryAssets(root,sameProduct?state.assets.filter(a=>a.duration>0):[],workspace);
   if(workspace!==(state.workspaceId||'default'))throw Error('产品已切换，未更新素材目录');
   // A background job can finish while the scanner is probing a new video.
   // Never replace its newly saved evidence with an earlier snapshot.
@@ -1691,6 +1691,7 @@ async function queueLibraryVision(workspace,{all,limit,automatic=false}={}){
 async function queueWholeLibraryVision(workspace, items) {
   const [apiKey, {model}] = await Promise.all([arkKey(), arkSettings()]);
   if (!apiKey) return;
+  if (currentWorkspaceItems(state.jobs).some(j => j.type === 'whole-vision' && ['queued', 'running'].includes(j.status))) return;
   const targets = (items || []).filter(a => a && !a.description && a.duration >= 0.35 && a.path && a.settingsKey);
   if (!targets.length) return;
   await createBackgroundJob('whole-vision', async progress => {
