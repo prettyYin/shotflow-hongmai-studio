@@ -3,6 +3,8 @@ param([switch]$Stop)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $node = Join-Path $root 'runtime\node.exe'
+if (!(Test-Path $node)) { $node = 'E:\Environment\Nodejs\node.exe' }
+$uv = 'E:\Environment\Python312\Scripts\uv.exe'
 $apps = @(
     @{ Port = 3250; Script = 'apps\v3-voice-clone\server.js' }
     @{ Port = 3260; Script = 'apps\shotflow-4\studio-v11.js' }
@@ -41,6 +43,15 @@ try {
             $started += Start-Process -FilePath $node -ArgumentList ('"' + $scriptPath + '"') -WorkingDirectory $root `
                 -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
         }
+    }
+
+    # Start HongMai Studio FastAPI backend on port 8000
+    $hmBackend = Join-Path $root 'apps\hongmai-studio\backend'
+    if ((Test-Path $hmBackend) -and @(Get-Listener 8000).Count -eq 0 -and (Test-Path $uv)) {
+        $hmOut = Join-Path $root 'logs\hongmai-8000.log'
+        $hmErr = Join-Path $root 'logs\hongmai-8000-error.log'
+        $started += Start-Process -FilePath $uv -ArgumentList 'run', '--python', '3.12', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000' `
+            -WorkingDirectory $hmBackend -WindowStyle Hidden -RedirectStandardOutput $hmOut -RedirectStandardError $hmErr -PassThru
     }
 
     $deadline = (Get-Date).AddSeconds(30)

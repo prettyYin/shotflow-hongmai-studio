@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>红脉工坊 - 镜策 ShotFlow</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; overflow: hidden; }
+    .topbar { height: 44px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+    .topbar-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .topbar-title span { background: #2563eb; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+    .topbar-actions a { color: #94a3b8; text-decoration: none; font-size: 13px; padding: 6px 12px; border-radius: 6px; border: 1px solid #334155; }
+    .topbar-actions a:hover { color: #fff; background: #334155; }
+    iframe { width: 100%; height: calc(100% - 44px); border: none; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-title">
+      <span>镜策 ShotFlow</span>
+      <span>红脉工坊（快手磁力金牛素材包装 & 直播监控）</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="/">← 返回 ShotFlow 工作台</a>
+    </div>
+  </div>
+  <iframe src="http://127.0.0.1:8000/" title="红脉工坊"></iframe>
+</body>
+</html>
