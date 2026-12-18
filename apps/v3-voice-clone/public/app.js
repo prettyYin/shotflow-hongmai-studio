@@ -266,11 +266,14 @@ function switchView(view) {
   $('voiceView').classList.toggle('hidden', !voice);
   $('historyView').classList.toggle('hidden', !history);
   $('navComposer').classList.toggle('active', view === 'composer');
+  $('navViral').classList.toggle('active', viral);
   $('navVoice').classList.toggle('active', voice);
   $('navHistory').classList.toggle('active', history);
   $('topNavComposer')?.classList.toggle('active', view === 'composer');
+  $('topNavViral')?.classList.toggle('active', viral);
   $('topNavVoice')?.classList.toggle('active', voice);
   $('mobileComposer').classList.toggle('active', view === 'composer');
+  $('mobileViral').classList.toggle('active', viral);
   $('mobileVoice').classList.toggle('active', voice);
   $('mobileHistory').classList.toggle('active', history);
   if (viral) loadViralLibrary(false);
@@ -1279,13 +1282,15 @@ async function startRender(payload, view) {
 }
 
 $('navComposer').onclick = () => switchView('composer');
+$('navViral').onclick = () => switchView('viral');
 $('navVoice').onclick = () => switchView('voice');
 $('navHistory').onclick = () => switchView('history');
-$('navBenchmark').onclick = () => openWorkspaceModule('http://127.0.0.1:3260/?v=4.1.0');
+$('navBenchmark').onclick = () => openWorkspaceModule('http://127.0.0.1:3260/?v=12.3.0');
 $('navReview').onclick = () => openWorkspaceModule('http://127.0.0.1:3260/content-review-lite.html');
 $('topNavBenchmark').onclick = () => $('navBenchmark').click();
 $('topNavReview').onclick = () => $('navReview').click();
 $('mobileComposer').onclick = () => switchView('composer');
+$('mobileViral').onclick = () => switchView('viral');
 $('mobileVoice').onclick = () => switchView('voice');
 $('mobileHistory').onclick = () => switchView('history');
 $('mobileBenchmark').onclick = () => $('navBenchmark').click();
@@ -1989,10 +1994,8 @@ async function initializeApp() {
     await Promise.all([loadLibrary(), loadNetworkInfo(), loadOutputLocation(), loadViralLibraries().then(() => loadViralLibrary(true))]);
     await Promise.all([pollStatus(), pollCacheStatus(), loadHistory()]);
     const requestedView = new URLSearchParams(window.location.search).get('view');
-    const savedView = localStorage.getItem(LAST_VIEW_KEY);
-    const availableViews = ['composer', 'voice', 'history'];
-    if (requestedView === 'viral' || availableViews.includes(requestedView)) switchView(requestedView);
-    else if (availableViews.includes(savedView)) switchView(savedView);
+    const restoredView = ['composer', 'viral', 'voice', 'history'].includes(requestedView) ? requestedView : localStorage.getItem(LAST_VIEW_KEY);
+    if (['composer', 'viral', 'voice', 'history'].includes(restoredView)) switchView(restoredView);
     appInitialized = true;
   } catch (error) { toast(error.message); }
 }

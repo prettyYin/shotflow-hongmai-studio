@@ -1,0 +1,27 @@
+﻿镜策 · 千川官方只读备用方案（待授权联调）
+
+给 IT 的需求
+请确认公司是否已有巨量引擎开放平台应用，能否为指定千川客户投放账户提供只读查询授权。请区分千川乘方直播间计划、全域投放和其他计划。需要验证获取计划视频素材列表、审核状态和素材级审核建议，特别是零消耗的被拒素材。请提供脱敏成功响应、权限点和令牌续期方式。无需投放修改、删除、预算、发布权限。请勿通过聊天发送令牌或密码。
+
+运行范围
+本工具没有实现 OAuth 授权页面或续期服务。请由 IT 使用已批准应用完成授权，向独立同步进程临时注入 SHOTFLOW_QC_ACCESS_TOKEN，切勿写入源码、命令行、系统环境变量或镜策服务。仅向 api.oceanengine.com 固定只读 GET 路径发送查询参数，不传本机视频、公司编号、脚本或识别结果。先在已授权测试账户联调。镜策本机页面只查快照。
+
+在测试包根目录启动镜策，选择对应工作区，执行以下命令（占位文字替换为完整数字）。
+离线自测
+runtime\python\python.exe -B -X utf8 apps\shotflow-4\qc-test.py
+全域计划批量发现视频及状态
+runtime\python\python.exe -B -X utf8 apps\shotflow-4\qc-sync.py 账户ID 计划ID --mode all
+指定素材批量查询建议
+runtime\python\python.exe -B -X utf8 apps\shotflow-4\qc-sync.py 账户ID 计划ID --mode ad --map mapping.csv
+经验证同一计划支持两个接口后，可给 all 加 --map mapping.csv --details 。可追加 --rounds 12 每五分钟查一次，最多十二轮，Ctrl+C 停止。没有后台常驻或自动启动。授权错误请停止并联系 IT。
+
+上传对接约定
+已有上传工具请在获取素材 ID 并绑定计划后写 UTF-8 CSV，每账户每计划一份，字段见 qc-map-example.csv。编号保留数字文本，禁止 Excel 转浮点。id 是可选公司成片编号，taskId 为可选镜策原片任务，不能用输出编号替代。关联前人工确认版本。建议保留上传回执和成片文件指纹。若只在素材库上传尚未绑定计划，本工具无法发现。支持的全域计划可不填表按计划查询，不按标题自动绑片。
+查询入口为内容预审与修复 → 按成片编号查反馈 → 查千川本机回传。按计划或素材查询。结果保存在 data/shotflow/qc-readonly，分工作区、账户、计划、查询模式留最新快照，同模式新批次覆盖旧批次。旧人工记录独立。读取时间非审核发生时间。未返回不等于通过。无秒数时不生成平台秒数。上报或打包前排除本机业务数据。
+
+接口核验
+https://open.oceanengine.com/labels/12/docs/1804363488115850
+全域计划 GET /open_api/v1.0/qianchuan/uni_promotion/ad/material/get/  视频全状态，每页100，最多100页。日期和零消耗限制可能导致缺失。
+https://github.com/oceanengine/ad_open_sdk_go
+GET /open_api/v1.0/qianchuan/ad/material/suggestion/  按账户、计划和素材 ID 分组。响应暂按 data.list[].audit_records[].reject_reason 解析，待实测。不能确认乘方和全域都可用。不可投原因不替代审核原文。
+联调验收需核对至少一条已拒、一条通过、一条审核中和一个无消耗素材。和千川页面逐项比对完整编号、状态和拒审理由后，再开启多轮读取。

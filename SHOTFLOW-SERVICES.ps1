@@ -35,6 +35,7 @@ try {
 
     foreach ($app in $apps) {
         if (@(Get-Listener $app.Port).Count -eq 0) {
+            $scriptPath = Join-Path $root $app.Script
             $stdout = Join-Path $root "logs\shotflow-$($app.Port).log"
             $stderr = Join-Path $root "logs\shotflow-$($app.Port)-error.log"
             $started += Start-Process -FilePath $node -ArgumentList ('"' + $scriptPath + '"') -WorkingDirectory $root `

@@ -26,7 +26,9 @@ function note(r,label,at){
 }
 const empty=()=>({rows:{},latest:{},pending:{},lock:''});
 function safe(r){
- const {tab,url,baseline,auditTab,...view}=r;return view
+ const {tab,url,baseline,auditTab,...view}=r;
+ if(view.commercial&&view.failed>0)view.commercialPrevious=true;
+ return view
 }
 const talk=['opening','transfer','category','queue','awaitEcho','waiting','collecting'];
 function pause(r,why,at){r.phase='manual';r.warning=why;r.auto=false;note(r,why,at);return r}
@@ -52,6 +54,12 @@ function merge(s,x,now){
  }
  if(x.status!=='rejected'||(x.itemId&&x.reason&&!x.warning))delete r.previousComplete;
  Object.assign(r,shape(x),{title:x.title||r.title,itemId:x.itemId||r.itemId,reason:x.status==='rejected'?x.reason||'':'',checked:now,due:now+10*minute,warning:x.warning||'',failed:0});
+ // Optional detail metadata belongs to this verified upload only. Do not use
+ // a remembered item ID to accept fields from an unidentified fresh read.
+ if(valid(x.itemId)&&Number.isSafeInteger(x.durationSec)&&x.durationSec>0)r.durationSec=x.durationSec;
+ if(valid(x.itemId)&&typeof x.commercial==='string'&&x.commercial.trim()&&x.commercial.length<=6000){
+   r.commercial=x.commercial.trim();r.commercialAt=now;r.commercialPrevious=false;
+ }else if(r.commercial)r.commercialPrevious=true;
  if(prevReason&&prevReason!==r.reason)note(r,'上一条审核原文\n'+prevReason,now);
  note(r,({pending:'审核中',approved:'页面显示通过',rejected:'页面显示未通过'})[r.status],now);
  if(!r.registered||prev!==r.status||r.phase==='watch'||r.phase==='rejected'){

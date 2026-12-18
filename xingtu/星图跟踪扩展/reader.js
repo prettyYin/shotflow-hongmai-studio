@@ -40,6 +40,23 @@
      if(m.detail&&busy())return {taskId:id,status:'unknown',warning:'请先关闭弹层或完成输入。'};
      return XTPage.inspect({taskId:id,openReason:!!m.detail})
    }
+   if(m.kind==='supportFrame'){
+     const fail={ok:false};
+     if(window!==window.top||!document.hidden||busy()||!m.itemId||!m.title)return fail;
+     const x=await XTPage.inspect({taskId:id,openReason:false});
+     if(!at(id)||!document.hidden||busy()||x.warning||x.taskId!==id||x.uploadedAt!==m.uploadedAt||x.status!=='rejected'||x.title!==m.title||x.itemId&&x.itemId!==m.itemId)return fail;
+     const frames=[...document.querySelectorAll('iframe')].filter(n=>{
+       if(!visible(n))return false;
+       const b=n.getBoundingClientRect();
+       return b.height>2&&b.width>2&&b.top<innerHeight&&b.left<innerWidth&&b.bottom>0&&b.right>0
+     });
+     if(!frames.length)return {ok:true,visible:0};
+     if(frames.length!==1)return fail;
+     const n=frames[0],b=n.getBoundingClientRect();
+     let origin;try{origin=new URL(n.src).origin}catch{return fail}
+     if(origin!=='https://ngcc.bytedance.com'||n.hasAttribute('srcdoc')||b.width<220||b.height<150||b.width>810)return fail;
+     return {ok:true,visible:1}
+   }
    if(m.kind==='chat'){
      const data=await XTPage.inspect({taskId:id,openReason:false});
      if(!at(id)||data.taskId!==id||data.uploadedAt!==m.uploadedAt||data.title!==m.title||!m.itemId||data.status!=='rejected'||(data.itemId&&m.itemId&&data.itemId!==m.itemId))return {view:'unknown',warning:'任务或视频状态变化，请核对后重新登记。',changed:true};

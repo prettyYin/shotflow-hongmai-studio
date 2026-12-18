@@ -59,6 +59,36 @@
     if(sameMinute.length>1&&!first.itemId)return {warning:'同一分钟有多条作品，缺少唯一视频 ID，需人工核对'};
     return {row:first};
   }
+  // Status checks also contain "视频时长 审核通过". Only read the numeric field
+  // in the video metadata footer. Zero means the player is still loading.
+  function footerDuration(text){
+    const pieces=text.split(/(?:^|\s)视频内容(?=\s|[:：]|$)/);
+    if(pieces.length!==2)return;
+    const footer=pieces[1];
+    if(footer===text||footer.split(/视频\s*时长/).length!==2)return;
+    const value=footer.split(/视频\s*时长/)[1].replace(/^\s*[:：]?\s*/,'');
+    const time=value.match(/^(?:(\d{2})[:：])?(\d{2})[:：]([0-5]\d)(?=\s|$)/);
+    if(!time||time[1]&&Number(time[2])>=60||/^\s*(?:[\/~～至-]|\d+[:：])/.test(value.slice(time[0].length)))return;
+    return Number(time[1]||0)*3600+Number(time[2])*60+Number(time[3]);
+  }
+  function commercialInfo(text){
+    // Never include the preview, the general content decision, or chat controls.
+    const blocks=text.split(/(?:^|\s)商业审核(?=\s|[:：]|$)/);
+    if(blocks.length!==2)return;
+    const footer=blocks[1].split(/\s视频内容(?=\s|[:：]|$)/);
+    if(footer.length!==2)return;
+    const part=footer[0],heads=[...part.matchAll(/巨量千川\s*(预审|品牌广告审核)/g)];
+    if(!heads.length||new Set(heads.map(h=>h[1])).size!==heads.length)return;
+    const sections=[];
+    for(const [i,h] of heads.entries()){
+      const value=norm(part.slice(h.index+h[0].length,heads[i+1]?.index)
+        .replace(/^\s*[:：]\s*/,'').replace(/(?:咨询客服|详细说明|展开详情|收起详情)\s*$/,''));
+      if(!/^(?:广告)?审核(?:未通过|不通过|已?通过|中|拒绝|驳回)(?=[\s,，。.:：]|$)/.test(value))return;
+      sections.push('巨量千川'+h[1]+'\n'+value);
+    }
+    const result=sections.join('\n\n');
+    if(result.length<=6000)return result;
+  }
   function detailInfo(raw, row, parts) {
     const text=norm(raw);
     const fail=warning=>({warning,reason:'',itemId:''});
@@ -70,9 +100,16 @@
     const ids=allIds(text,itemRE);
     if(ids.length!==1||row.itemId&&row.itemId!==ids[0])return fail('详情视频 ID 缺失或与最新作品不符');
     const itemId=ids[0];
+    const tasks=allIds(text,taskRE),extra={};
+    if(tasks.length&&row.taskId&&(tasks.length!==1||tasks[0]!==row.taskId))return fail('详情所属任务与登记任务不符，已停止');
+    if(!tasks.length||tasks.length===1&&tasks[0]===row.taskId){
+      const durationSec=footerDuration(text),commercial=commercialInfo(text);
+      if(durationSec>0)extra.durationSec=durationSec;
+      if(commercial)extra.commercial=commercial;
+    }
     const content=text.indexOf('内容审核');
-    if(content<0)return {itemId,reason:'',warning:'详情缺少内容审核分区，请人工查看原文'};
-    const part=text.slice(content).split(/风险剧目版权审核|商业审核|视频规范/)[0];
+    if(content<0)return {itemId,...extra,reason:'',warning:'详情缺少内容审核分区，请人工查看原文'};
+    const part=text.slice(content).split(/风险剧目版权审核|商业审核|视频规范|巨量千川\s*(?:预审|品牌广告审核)/)[0];
     const starts=[...part.matchAll(/(?:(?:申诉|内容)?审核\s*(?:未通过|不通过|驳回)|申诉\s*未通过)(?:[，,]?\s*请修改(?:您的视频|后重新上传))?/g)];
     const reasons=[];
     for(let i=0;i<starts.length;i++){
@@ -93,10 +130,10 @@
       }
     }
     const reason=[...new Set(reasons)].join('\n\n');
-    if(reason.length>6000)return {itemId,reason:'',warning:'详情文字过长，请人工核对'};
+    if(reason.length>6000)return {itemId,...extra,reason:'',warning:'详情文字过长，请人工核对'};
     const appeal=/申诉\s*未通过/.test(row.summary||'');
     const incomplete=starts.length!==reasons.length||appeal&&(!starts.some(s=>s[0].startsWith('申诉'))||!starts.some(s=>!s[0].startsWith('申诉')));
-    return {itemId,reason,warning:!reason?'未取得明确的拒审建议，请人工查看详细说明':incomplete?'未读全审核或申诉说明，请人工核对。':''};
+    return {itemId,...extra,reason,warning:!reason?'未取得明确的拒审建议，请人工查看详细说明':incomplete?'未读全审核或申诉说明，请人工核对。':''};
   }
 
   const vis=n=>{
@@ -241,7 +278,7 @@
       }
       out.blockChat=true;
       entry.click();
-      let root,detail;
+      let root,detail,scrolled=false;
       for(let i=0;i<16;i++){
         await sleep(150);
         if(checkIdentity(id,location.href,'任务 ID '+id))return empty(id,'打开详情后任务地址改变，已停止');
@@ -249,8 +286,17 @@
         if(candidates.length>1)return empty(id,'详情抽屉不唯一，已停止');
         root=candidates[0];
         if(!root)continue;
-        detail=detailInfo(root.innerText,row);
-        if(detail.itemId&&detail.reason&&!detail.warning)break;
+        const raw=root.innerText;
+        detail=detailInfo(raw,{...row,taskId:id});
+        // The video footer can be lazy-loaded. Reveal it once in the background,
+        // never start playback and never infer a duration from the 00:00 placeholder.
+        if(!scrolled&&document.hidden&&detail.itemId&&footerDuration(norm(raw))===0){
+          const candidates=[...root.querySelectorAll('span,div,p')].filter(x=>
+            x.childElementCount<=3&&vis(x)&&/^视频\s*时长\s*[:：]?\s*00[:：]00$/.test(norm(x.innerText)));
+          const footer=candidates.find(x=>!candidates.some(y=>y!==x&&x.contains(y)));
+          if(footer){scrolled=true;footer.scrollIntoView?.({block:'nearest',behavior:'instant'})}
+        }
+        if(detail.itemId&&detail.reason&&!detail.warning&&footerDuration(norm(raw))!==0)break;
       }
       if(!root||!detail)return {...out,warning:'未取得可核对时间与视频 ID 的详情抽屉'};
       if(!detail.itemId)return empty(id,detail.warning);
@@ -274,7 +320,7 @@
         detailInfo(root.innerText,row,parts);
       }
       if(drawers().length!==1||drawers()[0]!==root)return empty(id,'详情窗口已切换，请人工核对');
-      const confirmed=detailInfo(root.innerText,row,parts);
+      const confirmed=detailInfo(root.innerText,{...row,taskId:id},parts);
       if(confirmed.itemId!==detail.itemId||checkIdentity(id,location.href,surface(document.body).text))return empty(id,'详情与任务不一致，已停止');
       if(incomplete&&!confirmed.warning)confirmed.warning='部分详细说明未能确认展开，请人工核对。';
       Object.assign(out,confirmed);

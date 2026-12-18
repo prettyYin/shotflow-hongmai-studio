@@ -2,7 +2,9 @@
   "manifest_version": 3,
   "name": "镜策 · 星图审核跟踪",
   "description": "按星图任务的最新作品查阅审核原因。仅在当前版本明确授权后，尝试转人工并发送一次提审请求。",
-  "version": "0.2.1",
+  "version": "0.3.0",
+  "optional_permissions": ["scripting","webNavigation"],
+  "optional_host_permissions": ["https://ngcc.bytedance.com/*"],
   "minimum_chrome_version": "120",
   "permissions": [
     "storage",
@@ -10,9 +12,7 @@
   ],
   "host_permissions": [
     "https://xingtu.cn/*",
-    "http://127.0.0.1:3260/*",
-    "https://www.xingtu.cn/*",
-    "http://127.0.0.1:3263/*"
+    "https://www.xingtu.cn/*"
   ],
   "background": {
     "service_worker": "worker.js"
@@ -36,8 +36,10 @@
     },
     {
       "matches": [
-        "http://127.0.0.1:3260/content-review-lite.html*",
-        "http://127.0.0.1:3263/content-review-lite.html*"
+        "http://127.0.0.1:3260/content-review-lite.html",
+        "http://127.0.0.1:3260/content-review-lite.html?*",
+        "http://127.0.0.1:3263/content-review-lite.html",
+        "http://127.0.0.1:3263/content-review-lite.html?*"
       ],
       "js": [
         "bridge.js"

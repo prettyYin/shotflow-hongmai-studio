@@ -32,3 +32,18 @@ vendor/
 **/public/review-[0-9]*.html
 apps/shotflow-4/qwen-local/cpu/
 apps/shotflow-4/qwen-local/llama.zip
+
+# Windows portable state and local model downloads
+portable-*.json
+*.portable-tmp
+*.local
+*.bin
+*.exe
+*.dll
+apps/shotflow-4/qwen-local/*.block-*
+apps/shotflow-4/qwen-local/*.part
+apps/shotflow-4/qwen-local/*.assembling
+apps/shotflow-4/qwen-local/*.pid
+apps/shotflow-4/qwen-local/progress.txt
+apps/shotflow-4/qwen-local/results.*
+apps/shotflow-4/qwen-local/components.json

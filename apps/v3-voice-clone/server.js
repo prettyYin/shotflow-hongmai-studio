@@ -1411,8 +1411,8 @@ async function transcribeWithWhisper(file, taskDir, capabilities, glossary = '')
   }
   const prefix = 'whisper-result';
   const safeGlossary = String(glossary || '').replace(/[\r\n]+/g, '、').slice(0, 500);
-  const prompt = `以下是简体中文普通话逐句字幕。专有词：${safeGlossary || '造物者、胶原软膜、紧致淡纹、抗皱、保湿、提亮'}`;
-  const result = await captureProcess(capabilities.whisperBinary || 'whisper-cli', ['-m', capabilities.whisperModel || process.env.WHISPER_MODEL_PATH, '-f', path.basename(wav), '-l', 'zh', '--prompt', prompt, '-oj', '-of', prefix], { cwd: taskDir });
+  const prompt = `以下是简体中文普通话逐句字幕。专有词：${safeGlossary || '产品名称、使用方法'}`;
+  const result = await captureProcess(capabilities.whisperBinary || 'whisper-cli', ['-m', path.relative(taskDir, capabilities.whisperModel || process.env.WHISPER_MODEL_PATH), '-f', path.basename(wav), '-l', 'zh', '--prompt', prompt, '-oj', '-of', prefix], { cwd: taskDir });
   if (result.code !== 0) throw new Error(result.stderr || 'Whisper.cpp识别失败');
   const parsed = JSON.parse(await fsp.readFile(path.join(taskDir, `${prefix}.json`), 'utf8'));
   const source = parsed.transcription || parsed.segments || [];

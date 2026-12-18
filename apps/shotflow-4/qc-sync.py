@@ -3,7 +3,13 @@ import argparse,csv,hashlib,json,os,re,time,sys,uuid
 from urllib import request,parse
 from pathlib import Path
 from datetime import datetime,timezone
-ROOT=Path(__file__).resolve().parents[2]/'data'/'shotflow'
+ROOT=Path(os.environ.get('SHOTFLOW_DATA_ROOT') or Path(__file__).resolve().parents[2]/'data'/'shotflow')
+
+def read_studio_state(root=ROOT):
+    current=root/'state-v11.json'
+    source=current if current.is_file() else root/'state.json'
+    return json.loads(source.read_text('utf-8-sig'))
+
 BASE='https://api.oceanengine.com/open_api/v1.0/qianchuan/'
 LIST='uni_promotion/ad/material/get/'
 DETAIL='ad/material/suggestion/'
@@ -108,11 +114,11 @@ if __name__=='__main__':
     p.add_argument('--details',action='store_true');p.add_argument('--rounds',type=int,default=1,choices=range(1,13))
     a=p.parse_args()
     try:
-        workspace=json.loads((ROOT/'state.json').read_text('utf-8-sig')).get('workspaceId') or 'default'
+        workspace=read_studio_state().get('workspaceId') or 'default'
         for n in range(a.rounds):
             links=mappings(a.map,a.account,a.plan)
             d=sync(a.account,a.plan,workspace,links,a.mode,a.details)
-            correlate(d,json.loads((ROOT/'state.json').read_text('utf-8-sig')))
+            correlate(d,read_studio_state())
             save(d)
             print('已查回',len(d['items']),'条',*d['warnings'],flush=True)
             if d['warnings'] or n+1==a.rounds:break

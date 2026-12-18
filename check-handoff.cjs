@@ -38,12 +38,12 @@ async function main(){
     console.log('SHA256 OK',entries.length);
   }
   const manifest=JSON.parse(read(path.join(ext,'manifest.json')));
-  assert.equal(manifest.version,'0.2.1');
+  assert.equal(manifest.version,'0.3.0');
   for(const f of [manifest.background.service_worker,manifest.action.default_popup,...manifest.content_scripts.flatMap(c=>c.js)])
     assert(fs.existsSync(path.join(ext,f)),f);
   assert.deepEqual(JSON.parse(read(path.join(app,'public','softmask-feedback.json'))),{rules:[],cases:{}});
   run(app,node,['focus-regression.cjs']);
-  for(const part of ['page','chat','worker'])run(suite,node,['test-'+part+'.cjs']);
+  for(const file of fs.readdirSync(suite).filter(x=>/^test-.*[.]cjs$/.test(x)).sort())run(suite,node,[file]);
   run(app,py,['-I','-B','-X','utf8','qc-test.py']);
   const sock=net.createServer();sock.listen(0,'127.0.0.1');await once(sock,'listening');
   const port=String(sock.address().port);await new Promise(ok=>sock.close(ok));
@@ -58,7 +58,7 @@ async function main(){
       child.stdout.on('data',s=>{if(String(s).includes(host)){clearTimeout(timer);ok()}});
     });
     const get=(path,opts)=>fetch(host+path,{signal:AbortSignal.timeout(12000),redirect:'error',...opts});
-    const html=await get('/content-review-lite.html');
+    assert.equal((await get('/')).status,200); const html=await get('/content-review-lite.html');
     assert.equal(html.status,200);
     const body=await html.text();assert(body.includes('xt-board.js')&&body.includes('xt-repair.js'));
     const files=[...body.matchAll(/(?:href|src)="([^"#?]+\.(?:css|js)(?:\?[^"]*)?)"/g)].map(m=>m[1]);

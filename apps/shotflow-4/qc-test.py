@@ -10,6 +10,10 @@ def mock(route,a):
     return {'list':[{'material_id':9000000000000000001,'audit_records':[{'reject_reason':['虚构反馈']}]},{'material_id':4,'audit_records':[]}]}
 with tempfile.TemporaryDirectory() as d:
     root=Path(d)
+    (root/'state.json').write_text('{"workspaceId":"legacy"}','utf8')
+    assert q['read_studio_state'](root)['workspaceId']=='legacy'
+    (root/'state-v11.json').write_text('{"workspaceId":"demo"}','utf8')
+    assert q['read_studio_state'](root)['workspaceId']=='demo'
     f=root/'map.csv'
     f.write_text('account,plan,material,id,taskId\n11,22,9000000000000000001,33,1234567890-abcdef12','utf8')
     m=q['mappings'](f,'11','22')

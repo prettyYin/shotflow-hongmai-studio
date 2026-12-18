@@ -29,7 +29,11 @@ echo Starting ShotFlow...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0SHOTFLOW-SERVICES.ps1"
 if errorlevel 1 goto :failed
 
-start "" "http://127.0.0.1:3250/?view=composer"
+if "%SHOTFLOW_REVIEW_ENTRY%"=="1" (
+  start "" "http://127.0.0.1:3260/content-review-lite.html"
+) else (
+  start "" "http://127.0.0.1:3250/?view=composer"
+)
 exit /b 0
 
 :missing

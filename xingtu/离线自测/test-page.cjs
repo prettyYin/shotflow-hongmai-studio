@@ -42,6 +42,39 @@ assert.match(detailInfo(splitLabels,row).reason,/口播的一致性/);
 assert.ok(detailInfo(info.replace('请核对字幕内容与口播的一致性。',''),row).warning);
 assert.ok(detailInfo(info.replace(/申诉审核未通过.*?详细说明/,' '),row).warning);
 console.log('PASS  时间、身份校验、版本歧义和内容审核分区提取');
+// The first occurrence in the checks is a status, not media metadata.
+const drawerText=footer=>info.replace('视频规范 审核通过','视频规范 视频时长 审核通过')
+ .replace('视频内容 不应采集','视频内容 示例预览 '+footer);
+const withTime=drawerText('视频时长 02:57');
+assert.equal(detailInfo(withTime,row).durationSec,177);
+assert.equal(detailInfo(withTime,row).reason,reason.reason);
+assert.equal(detailInfo(drawerText('视频时长： 00:09'),row).durationSec,9);
+for(const footer of ['视频时长 00:00','视频时长 审核通过','02:57','视频时长 --:--','视频时长 02:60',
+ '视频时长 02:571','视频时长 02:57 / 03:08','视频时长 02:57 03:08','视频时长 02:57 视频时长 01:40']){
+  assert.equal(detailInfo(drawerText(footer),row).durationSec,undefined,footer);
+}
+assert.equal(detailInfo(withTime.replace('视频内容','描述'),row).durationSec,undefined);
+assert.equal(detailInfo(withTime,{...row,itemId:other}).durationSec,undefined);
+assert.equal(detailInfo(withTime.replace('10:09','10:10'),row).durationSec,undefined);
+assert.equal(detailInfo(withTime+' 视频 ID '+other,row).durationSec,undefined);
+console.log('PASS  明确视频时长与审核状态分离，忽略零值、歧义、无效格式、异版和异号');
+const pre='巨量千川预审 审核未通过，客户无法用于投放 违规点：示例甲(违规点：1m1s 请核对第一处说明)';
+const brand='巨量千川品牌广告审核 广告审核未通过，客户无法用于广告投放 违规点：示例乙(违规点：1m1s 请复核第二处字幕)';
+const qcInfo=(source,section)=>source.replace('商业审核 商业初审 审核通过','商业审核 咨询客服 '+section);
+const splitQC=qcInfo(withTime,pre+' '+brand);
+const extracted=detailInfo(splitQC,row);
+assert.equal(extracted.reason,reason.reason);assert.equal(extracted.durationSec,177);
+assert.equal(extracted.commercial,pre.replace(' ','\n')+'\n\n'+brand.replace(' ','\n'));
+assert.doesNotMatch(extracted.commercial,/咨询客服|审核通过|视频内容|示例预览|视频时长|字幕声称/);
+assert.equal(detailInfo(qcInfo(withTime,'巨量千川预审 审核通过'),row).commercial,'巨量千川预审\n审核通过');
+assert.equal(detailInfo(qcInfo(withTime,brand),row).commercial,brand.replace(' ','\n'));
+for(const invalid of [withTime,splitQC.replace('商业审核',''),splitQC.replace('视频内容',''),
+ splitQC.replace('10:09','10:12'),splitQC.replace(item,'无'),splitQC+' 视频 ID '+other,
+ qcInfo(withTime,pre+' '+pre),qcInfo(withTime,'巨量千川预审 暂无'),qcInfo(withTime,'巨量千川品牌广告审核 加载中')]){
+ assert.equal(detailInfo(invalid,row).commercial,undefined);
+}
+assert.equal(detailInfo(splitQC,{...row,itemId:other}).commercial,undefined);
+console.log('PASS  巨量千川预审与品牌广告审核单独提取，保留各段原文和时间，缺失或歧义时不推断');
 
 class Element{
   constructor(tag,children=[],attrs={}){this.nodeType=1;this.tagName=tag.toUpperCase();this.attrs=attrs;this.childNodes=[];this.className=attrs.class||'';this.hidden=false;this.isConnected=true;for(const c of children)this.add(c)}
@@ -64,7 +97,7 @@ class Element{
   click(){this.onclick?.()}
 }
 const div=(...args)=>new Element('div',args),span=x=>new Element('span',[x]);
-function create({ambiguous=false,noClose=false,pending=false,badDate=false,preOpen=false,badHref=false,accordion=false,headerLayout='',late=0,duplicate=false}={}){
+function create({ambiguous=false,noClose=false,pending=false,badDate=false,preOpen=false,badHref=false,accordion=false,headerLayout='',late=0,duplicate=false,duration='',loaded='',drawerTask='',commercial=''}={}){
  const clicks=[];
  const link=new Element('a',['审核失败原因'],badHref?{href:'https://invalid.example'}:{});
  const close=new Element('button',['×'],{'aria-label':'关闭'});
@@ -105,7 +138,23 @@ function create({ambiguous=false,noClose=false,pending=false,badDate=false,preOp
  const chat=new Element('div',['在线客服','2026-01-03 08:00:01','任务 ID：'+other,'审核通过'],{class:'chat-panel'});
  const page=div(span('我的任务'),span('任务详情'),head,div('交付截止',span('2027-01-01 01:02:45')),div(before,latest),chat);
  const body=new Element('body',[page,...(preOpen?[drawer]:[])]);
- link.onclick=()=>{clicks.push('审核失败原因');body.add(opened)};
+ link.onclick=()=>{
+  clicks.push('审核失败原因');body.add(opened);
+  if(duration){
+   const media=value=>qcInfo(drawerText('视频时长 '+value),commercial).slice(5);
+   drawer.children[1].childNodes[0].nodeValue=media(duration);
+   if(drawerTask)drawer.add(span('任务 ID '+drawerTask));
+   if(loaded==='scroll'){
+    drawer.children[1].childNodes[0].nodeValue=media(duration).replace('视频时长 00:00','');
+    const marker=drawer.add(span('视频时长 00:00'));
+    marker.scrollIntoView=()=>{clicks.push('时长滚动');marker.childNodes[0].nodeValue='视频时长 01:35'};
+   }else if(loaded){
+    let remaining=6;
+    const reveal=()=>{if(--remaining>0)queueMicrotask(reveal);else drawer.children[1].childNodes[0].nodeValue=media(loaded)};
+    queueMicrotask(reveal);
+   }
+  }
+ };
  close.onclick=()=>{clicks.push('关闭');drawer.hidden=true};
  explain.onclick=()=>{clicks.push('详细说明');explain.attrs['aria-expanded']='true'};
  global.document={body,querySelectorAll:s=>body.querySelectorAll(s)};
@@ -120,6 +169,23 @@ function create({ambiguous=false,noClose=false,pending=false,badDate=false,preOp
   let clicks=create();let a=await run();
   assert.equal(a.reason,reason.reason);assert.equal(a.blockChat,false);assert.equal(a.itemId,item);
   assert.deepEqual(clicks,['审核失败原因','详细说明','关闭']);
+  clicks=create({duration:'00:00',loaded:'02:57',drawerTask:id,commercial:pre+' '+brand});a=await run();
+  assert.equal(a.durationSec,177);assert.equal(a.reason,reason.reason);assert.equal(a.warning,'');
+  assert.equal(a.commercial,extracted.commercial);
+  assert.deepEqual(clicks,['审核失败原因','详细说明','关闭']);
+  clicks=create({duration:'00:00'});a=await run();assert.equal(a.durationSec,undefined);assert.equal(a.warning,'');
+  assert.equal(a.reason,reason.reason);assert.deepEqual(clicks,['审核失败原因','详细说明','关闭']);
+  clicks=create({duration:'02:57',drawerTask:other,commercial:pre});a=await run();assert.equal(a.durationSec,undefined);assert.equal(a.commercial,undefined);
+  assert.ok(a.warning);assert.equal(a.itemId,'');assert.equal(a.reason,'');
+  for(const hidden of [true,false]){
+   clicks=create({duration:'00:00',drawerTask:id,loaded:'scroll'});document.hidden=hidden;a=await run();
+   assert.equal(a.durationSec,hidden?95:undefined);
+   assert.equal(clicks.filter(x=>x==='时长滚动').length,hidden?1:0)
+  }
+  console.log('PASS  仅同任务后台页滚动到延迟加载的时长，前台不滚动，异号不读取意见');
+  clicks=create({duration:'02:57'});a=await inspect({taskId:other,openReason:true});
+  assert.equal(a.durationSec,undefined);assert.deepEqual(clicks,[]);
+  console.log('PASS  只读取当前任务详情，时长可从 00:00 延后就绪，持续占位不影响原有审核说明');
   clicks=create({accordion:true});a=await run();
   assert.deepEqual(clicks,['审核失败原因','展开','展开','关闭']);assert.match(a.reason,/说明甲/);assert.match(a.reason,/说明乙/);assert.equal(a.warning,'');
   console.log('PASS  两份说明交替折叠时，保留初审及申诉，缺一提示核对');

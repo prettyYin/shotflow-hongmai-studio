@@ -1,4 +1,4 @@
-> 以下为原始交接方案。当前主分支已完成代码整合，新增支持 127.0.0.1 的 3263 端口。详见[主分支说明](../README.md)。
+> 以下是 4.2.0 的历史交接说明。主线已接入星图助手 0.3.0。启动与测试见[主分支说明](../README.md)。
 
 # 面向镜策开发同事的融合顺序
 
@@ -7,7 +7,7 @@
 ## 一、先合入星图反馈台
 
 1. 对照 `public/content-review-lite.html`，加入 `xt-board.css`、`xt-repair.js` 和 `xt-board.js`。保留原有加载顺序，先初始化 `desk.js`、时间轴与修复逻辑，再加载修复关联，最后加载反馈台。保留 `main > .desk`、`videoInput`、`renderOutput`、`downloadVideo` 等节点和入口锚点 `#xt-board`。
-2. 让扩展目录独立保留，不要发布在 public。Manifest V3 仅匹配 xingtu.cn 和 www.xingtu.cn 的任务详情，以及本机 `http://127.0.0.1:3260/content-review-lite.html*`。必须同一浏览器配置。换域名、端口或页面路径时要同步审查 manifest、bridge 与 worker 的来源限制。不要扩大到所有站点。
+2. 让扩展目录独立保留，不要发布在 public。Manifest V3 仅匹配 xingtu.cn 和 www.xingtu.cn 的任务详情，以及本机 `127.0.0.1 的 3260 和 3263 端口的 /content-review-lite.html 及查询参数`。必须同一浏览器配置。换域名、端口或页面路径时要同步审查 manifest、bridge 与 worker 的来源限制。不要扩大到所有站点。
 3. `bridge.js` 只向同源页面提供登记数据。页面发 `shotflow.xt.read.v2`，接收 `shotflow.xt.data.v2` 的 records。页面不负责授权或发送客服消息。授权只通过扩展弹窗确认，按作品版本隔离。
 4. 视频版本键为 `taskId@uploadedAt`，上传时间精确到秒，另核对 `itemId`。同秒不同 ID、身份不清、原文不全时交人工核对。编号用字符串，不能转成 JS 数值。只跟踪最新上传，保留旧版。每轮调度最多处理一条到期任务，通常每 10 分钟复查。真实客服自动发送仍待隔离联调。
 5. 本机手动登记与人工判断在 `shotflow.xt.local.v2`，原片及修复版关联使用 `shotflow.xt.repair.1:` 前缀。跟踪与发送记录还依赖浏览器扩展存储。融合时保持扩展身份和路径稳定。禁止用重新安装、第二个浏览器或清空存储测试重复发送。多电脑不会同步，也没有跨设备去重。
@@ -40,7 +40,7 @@
 | GET recent，GET resume，GET status | 查看本工作区历史、恢复结果及环境状态 |
 | POST feedback，GET platform | 手选表格查询或读取已授权的本机千川快照。千川同步另见 qc-sync.py，须先授权 |
 
-请保留原客户端的 `X-ShotFlow-Workspace`、`X-ShotFlow-Local` 及来源检查。上表为导航，字段以源码为准。旧入口 start、open-folder 依赖同级历史应用。该应用与 v3-voice-clone 均由已有宿主提供。
+请保留原客户端的 `X-ShotFlow-Workspace`、`X-ShotFlow-Local` 及来源检查。上表为导航，字段以源码为准。旧入口 start、open-folder 依赖同级历史应用。包内含该应用和 v3-voice-clone 源码，运行时需自行准备。
 
 ## 四、模型与运行环境
 
@@ -49,7 +49,7 @@
 | 视频 | FFMPEG_BIN、FFPROBE_BIN |
 | 口播 | WHISPER_BIN、WHISPER_MODEL_PATH，Small 模式用 models/ggml-small-q5_1.bin |
 | 字幕、画面与表格 | SHOTFLOW_OCR_PYTHON，识别还需 OpenCV、NumPy、rapidocr_onnxruntime |
-| 本机整句建议 | Qwen2.5 7B Instruct Q4_K_M，127.0.0.1:18089，llama.cpp CPU。qwen-local 下仅含校验清单、离线服务及虚构测试，需按 lock.json 和 cpu-lock.json 配齐两个 GGUF 分片、原始 llama.zip 与解压后的 cpu 目录。启动前先核对清单，勿将原文件入库 |
+| 本机整句建议 | Qwen2.5 7B Instruct Q4_K_M，127.0.0.1:18089，llama.cpp CPU。qwen-local 下含校验清单、下载脚本、离线服务及虚构测试，需按 lock.json 和 cpu-lock.json 配齐两个 GGUF 分片、原始 llama.zip 与解压后的 cpu 目录。启动前先核对清单，勿将原文件入库 |
 | 局部声音修复 | 宿主 runtime/python、zipvoice-libs、sherpa-onnx-zipvoice-distill-int8-zh-en-emilia 与授权参考音频。声道结构会影响伴奏保留，超出变速限制需人工调整 |
 
 ## 五、合并验收

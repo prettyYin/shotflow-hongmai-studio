@@ -1,12 +1,19 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>镜策 · 星图任务</title>
 <style>
 *{box-sizing:border-box}body{width:382px;background:#f6f6f9;margin:0;padding:15px;font:13px/1.65 "Microsoft YaHei UI",sans-serif;color:#232636}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}b{font-size:15px}section{border:1px solid #e7e7ed;border-radius:12px;background:#fff;padding:13px;margin:10px 0;overflow-wrap:anywhere}button{font:inherit;cursor:pointer;padding:6px 10px;background:#fff;color:#a0335a;border:1px solid #ebdae1;border-radius:8px}button.main{width:100%;color:white;background:#a6335e;font-weight:bold;margin-top:12px}button:disabled{opacity:.5;cursor:default}small,p,.hint{display:block;color:#656c80;font-size:12px;margin:4px 0}label{display:block;color:#803251;background:#fcf0f4;padding:10px;border-radius:8px}#msg{color:#903419}#jobs{max-height:270px;overflow:auto}#jobs button{margin:7px 6px 0 0}input{accent-color:#ad355e;vertical-align:middle}#ask{white-space:pre-wrap}.small{font-size:12px}
+#access{padding:11px 13px;border-color:#ebdae1}#access .bar{gap:6px}#access button{font-size:12px;padding:4px 9px}#accessState{font-size:12px;color:#925005}#accessState[data-on="true"]{color:#126742}#access .request{background:#a6335e;color:#fff;border-color:#a6335e}#access small{margin-bottom:0}#accessMsg:empty{display:none}
 </style>
-<header><b>镜策 · 星图审核</b><button id="show">Windows 反馈表 ↗</button><button id="showMac">Mac 反馈表 ↗</button></header>
+<header><b>镜策 · 星图审核</b><div class="bar"><span>反馈表</span><button id="show" title="打开本机 3260 的反馈表">3260 ↗</button><button id="show3263" title="打开本机 3263 的反馈表">3263 ↗</button></div></header>
+<section id="access" aria-label="独立客服浏览器权限">
+ <div class="bar"><strong>独立客服权限</strong><span id="accessState" role="status">核验中…</span><button id="requestAccess" class="request" type="button" disabled>仅开启权限</button><button id="verifyAccess" type="button">核验</button></div>
+ <small>允许脚本、导航及 ngcc.bytedance.com 访问。仅开启权限不会跟踪视频或发送消息，使用时仍需逐条确认。</small>
+ <small id="accessMsg" role="status"></small>
+</section>
 <section><div id="tip">正在读取当前星图详情…</div>
 <div id="form" hidden><p id="who"></p><label id="opt"><input id="grant" type="checkbox"> 仅本次上传，如审核不通过，允许自动转人工并发送一次以下消息。<div id="ask"></div></label>
+<div id="frameOpt" hidden><label><input id="frameGrant" type="checkbox"> 本版允许尝试操作星图独立客服框（试用）</label><small>按需申请导航、脚本与 ngcc.bytedance.com 访问权限。只对本次专用页识别排队、人工接入和回复。授权可在扩展管理中取消。无法核实则暂停，请检查聊天记录再接手。</small></div>
 <button id="start" class="main">开始只读跟踪</button>
-<small>会新开一个后台任务页。每 10 分钟查看最新上传，客服另页保留。请保留该标签。</small></div>
+<small>在专用后台页每约 10 分钟检查最新上传。未通过时尝试读回星图和可见的千川意见。修复需回到镜策确认。请保留专用页。</small></div>
 <div id="msg" role="status"></div></section>
 <div class="bar"><b>正在跟踪</b><span id="count" class="hint"></span></div>
 <div id="jobs"></div>
