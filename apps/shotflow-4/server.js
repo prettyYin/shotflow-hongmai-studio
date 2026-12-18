@@ -68,6 +68,14 @@ const CONTENT_REVIEW_LOG = path.join(CONTENT_REVIEW_ROOT, '.local', 'shotflow-la
 const CONTENT_REVIEW_UPLOADS = path.join(DATA, 'content-review-uploads');
 const CLONE_PYTHON = process.env.VOICE_CLONE_PYTHON || path.join(V3_ROOT, '.voice-clone-venv', process.platform === 'win32' ? 'Scripts\\python.exe' : 'bin/python');
 const CLONE_SCRIPT = path.join(V3_ROOT, 'voice_clone.py');
+const zipRuntime = path.resolve(__dirname, '../../runtime');
+const zipModel = path.join(zipRuntime,'sherpa-onnx-zipvoice-distill-int8-zh-en-emilia');
+function windowsCloneReady(){
+  return process.platform==='win32' && [
+    path.join(zipRuntime,'python/python.exe'), path.join(zipRuntime,'zipvoice-libs/sherpa_onnx/__init__.py'),
+    path.join(zipRuntime,'zipvoice-vocos.onnx'), ...['encoder.int8.onnx','decoder.int8.onnx','tokens.txt','lexicon.txt'].map(n=>path.join(zipModel,n))
+  ].every(file=>fs.existsSync(file)&&fs.statSync(file).size>0);
+}
 const CLONE_BATCH_SCRIPT = path.join(V3_ROOT, 'voice_clone_batch.py');
 const CLONE_MODEL = 'mlx-community/Qwen3-TTS-12Hz-0.6B-Base-4bit';
 const WHISPER_BIN = process.env.WHISPER_BIN || (fs.existsSync('/opt/homebrew/bin/whisper-cli') ? '/opt/homebrew/bin/whisper-cli' : path.join(ROOT, 'bin', process.platform === 'win32' ? 'whisper-cli.exe' : 'whisper-cli'));
@@ -203,6 +211,7 @@ async function assetPreviewFile(asset,poster) {
 }
 
 async function ensureData() {
+  await fsp.mkdir(CONTENT_REVIEW_UPLOADS,{recursive:true});
   await fsp.mkdir(OUTPUTS, { recursive: true });
   await fsp.mkdir(BENCHMARKS, { recursive: true });
   try { state = { ...state, ...JSON.parse(await fsp.readFile(STATE_FILE, 'utf8')) }; } catch {}
@@ -734,7 +743,7 @@ function readBody(req) {
 
 function draftKey(value) {
   const key = String(value || '');
-  if (!['benchmark-workflow', 'content-review'].includes(key)) throw new Error('草稿类型不正确');
+  if (!['benchmark-workflow', 'content-review'].includes(key) && !/^content-review-[a-zA-Z0-9_-]{1,100}$/.test(key)) throw new Error('草稿类型不正确');
   return key;
 }
 
@@ -765,6 +774,8 @@ async function listWorkspaces() {
 async function useWorkspace(value) {
   const id=workspaceId(value);
   const root=path.resolve(V3_WORKSPACES_ROOT,id);
+  // Only provision the standalone workspace when it is explicitly opened.
+  if(id==='default'&&!fs.existsSync(root))await fsp.mkdir(root,{recursive:true});
   if(!(await fsp.stat(root).catch(()=>null))?.isDirectory())throw Error('产品工作区不存在，请先在主工作台创建产品');
   const name=await workspaceName(root,id);
   const boundRoot=state.librariesByWorkspace[id]||state.clearedLibraries?.[id];
@@ -1357,28 +1368,51 @@ async function receiveContentReviewVideo(req) {
   return { taskDir, video, sourceName };
 }
 
-async function transcribeContentReviewVideo(req) {
-  const upload = await receiveContentReviewVideo(req);
+async function transcribeContentReviewVideo(req, existingUpload) {
+  const initialWorkspace=state.workspaceId||'default';
+  const shared=recognitionEngine.parseGlossary(state.glossaries?.[initialWorkspace]||'');
+  const manualTerms=decodeURIComponent(req.headers['x-review-terms']||'').replace(/[,，;；]/g,'、').replace(/[^\p{L}\p{N}、 .-]/gu,'').slice(0,120);
+  const terms=[...new Set([...manualTerms.split('、'),...shared.terms.filter(t=>/^[\p{L}\p{N} .-]{2,24}$/u.test(t))])].filter(Boolean).join('、').slice(0,350);
+  const upload = existingUpload || await receiveContentReviewVideo(req);
+  upload.workspaceId=initialWorkspace;
+  const speechStart=Date.now();
   try {
-    if (!fs.existsSync(WHISPER_BIN) || !fs.existsSync(WHISPER_MODEL)) throw new Error('本地 Whisper 识别引擎未就绪');
+    const chosen=require('./review-asr').choose(req.headers['x-review-model'],WHISPER_MODEL);
+    const modelName=path.basename(chosen);
+    const media = await probe(upload.video);
+    if (!media.width || !media.height || !(media.duration > 0)) throw new Error('无法读取有效的视频画面或时长');
+    const quick=media.duration>60&&req.headers['x-review-speed']!=='full';
     const wav = path.join(upload.taskDir, 'speech.wav');
-    let result = await run(FFMPEG, ['-y','-hide_banner','-loglevel','error','-i',upload.video,'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',wav]);
-    if (result.code !== 0) throw new Error(`无法提取视频声音：${result.stderr.slice(-180)}`);
     const prefix = 'transcript';
-    result = await run(WHISPER_BIN, ['-m',WHISPER_MODEL,'-f',path.basename(wav),'-l','zh','--prompt','以下是简体中文电商视频口播字幕：','-oj','-of',prefix], {cwd:upload.taskDir});
-    if (result.code !== 0) throw new Error(`视频口播识别失败：${result.stderr.slice(-220)}`);
-    const parsed = JSON.parse(await fsp.readFile(path.join(upload.taskDir,`${prefix}.json`), 'utf8'));
-    const segments = parseWhisper(parsed);
+    const transcriptPath = path.join(upload.taskDir, prefix + '.json');
+    let segments = [];
+    if (media.hasAudio) {
+      const audio = await run(FFMPEG, ['-y','-hide_banner','-nostats','-i',upload.video,'-map','0:a:0','-vn','-af','volumedetect','-ac','1','-ar','16000','-c:a','pcm_s16le',wav]);
+      if (audio.code !== 0) throw new Error(`无法提取视频声音：${audio.stderr.slice(-180)}`);
+      const peak = /max_volume:\s*(-?[\d.]+|-inf)\s*dB/i.exec(audio.stderr);
+      if (!peak || Number.parseFloat(peak[1]) > -80) {
+        if (!fs.existsSync(WHISPER_BIN) || !fs.existsSync(chosen)) throw new Error('本地 Whisper 识别引擎未就绪');
+        const speech = await run(WHISPER_BIN, ['-m',chosen,...(quick?['-bs','1','-bo','1']:[]),'-f',path.basename(wav),'-l','zh','-ml','24','--prompt',terms?'简体中文电商口播，商品词：'+terms:(/软膜/.test(upload.sourceName||'')?'以下为软膜产品口播，使用简体中文。':'以下是简体中文电商视频口播字幕：'),'-oj','-of',prefix], {cwd:upload.taskDir});
+        if (speech.code===3221226505) throw Error('口播模型加载异常，请确认包内模型路径正常。');
+        if (speech.code !== 0) throw new Error(`视频口播识别失败：${speech.stderr.slice(-220)}`);
+        const parsed = JSON.parse(await fsp.readFile(transcriptPath, 'utf8'));
+        if (!Array.isArray(parsed.transcription ?? parsed.segments)) throw new Error('口播识别结果格式无效');
+        segments = parseWhisper(parsed).filter(item => !/^\[(BLANK_AUDIO|silence|无声|静音)\]$/i.test(item.text));
+      }
+    }
+    if(segments.length)require('./review-asr').measure(wav,segments,terms);
+    for(const s of segments)for(const [a,b] of shared.mappings)if(a!==b&&s.text.includes(a)&&!(s.corrections||[]).some(x=>x.a===a&&x.b===b))(s.corrections??=[]).push({a,b,upstream:true});
+    require('./review-brain').attach(segments,upload.cues||[]);
     const transcript = segments.map(item => item.text).join('');
-    if (!transcript) throw new Error('没有识别到清晰口播，请确认视频包含人声');
     const taskId = path.basename(upload.taskDir);
     const referenceText = segments.filter(item => item.start < 8).map(item => item.text).join('') || transcript.slice(0, 80);
     await fsp.writeFile(path.join(upload.taskDir, 'metadata.json'), JSON.stringify({
-      taskId, name: upload.sourceName, source: path.basename(upload.video), transcript, segments, referenceText, createdAt: new Date().toISOString()
+      taskId, quick, originalCues:(upload.cues||[]).filter(c=>Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.end>c.start&&typeof c.text==='string').map(({start,end,text})=>({start,end,text})), speechMs:Date.now()-speechStart, workspaceId: upload.workspaceId || state.workspaceId || 'default', sourceTaskId:upload.sourceTaskId, name: upload.sourceName, source: path.basename(upload.video), modelName, terms, transcript, segments, referenceText, createdAt: new Date().toISOString()
     }, null, 2), { encoding: 'utf8', mode: 0o600 });
     await fsp.rm(wav, { force: true }).catch(() => {});
-    await fsp.rm(`${prefix}.json`, { force: true }).catch(() => {});
-    return { taskId, name: upload.sourceName, sourcePath: upload.video, transcript, segments, referenceText, engine: 'Whisper.cpp · 本地识别' };
+    await fsp.rm(transcriptPath, { force: true }).catch(() => {});
+    return { taskId, name: upload.sourceName, sourcePath: upload.video, transcript, segments, referenceText,
+      modelName,engine: segments.length ? 'Whisper.cpp · '+modelName : '未识别到口播，可检查画面文字' };
   } catch (error) {
     await fsp.rm(upload.taskDir, { recursive: true, force: true }).catch(() => {});
     throw error;
@@ -1420,16 +1454,19 @@ function subtitleFilterPath(file) {
   return String(file).replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'").replace(/,/g, '\\,');
 }
 
+const timelineForReview = require('./review-timeline').createTimeline({taskDir:contentReviewTaskDir,python:OCR_PYTHON,ffprobe:FFPROBE});
 async function renderContentReviewVideo(body) {
   if (contentReviewRendering) throw new Error('已有预审修复成片正在生成，请稍候');
   const text = String(body.text || '').trim();
-  if (!text) throw new Error('请先确认修改后的口播文案');
+  if (!text && !body.edits?.length) throw new Error('请先确认修改后的口播文案');
   const mode = body.voiceMode === 'system' ? 'system' : 'clone';
-  if (mode === 'clone' && body.cloneConsent !== true) throw new Error('使用原声克隆前，请确认已获得该声音的使用授权');
+  if (!body.edits?.length && mode === 'clone' && body.cloneConsent !== true) throw new Error('使用原声克隆前，请确认已获得该声音的使用授权');
+  const repairWorkspace=state.workspaceId||'default';
   const sourceDir = contentReviewTaskDir(body.taskId);
   const metadataFile = path.join(sourceDir, 'metadata.json');
   if (!fs.existsSync(metadataFile)) throw new Error('源视频任务已失效，请重新选择视频识别');
   const metadata = JSON.parse(await fsp.readFile(metadataFile, 'utf8'));
+  if(metadata.workspaceId && metadata.workspaceId!==repairWorkspace)throw Error('工作区已切换，请回到原工作区进行修复');
   const source = path.join(sourceDir, metadata.source);
   if (!fs.existsSync(source)) throw new Error('没有找到源视频，请重新选择视频识别');
   contentReviewRendering = true;
@@ -1437,26 +1474,64 @@ async function renderContentReviewVideo(body) {
   const dir = path.join(OUTPUTS, 'content-review', taskId);
   try {
     await fsp.mkdir(dir, { recursive: true });
-    const voice = await createVoice(text, mode, source, metadata.referenceText || metadata.transcript, dir);
+    if (body.edits?.length) {
+      const takes=new Map(),temporary=new Set();
+      let result;
+      try {
+        for(const shot of body.edits.filter(x=>x.source==='shot')){
+          if(body.workspaceId!==repairWorkspace||shot.approved!==true)throw Error('请核对当前工作区、镜头与授权后再替换');
+          const id=String(shot.assetId||''),from=Number(shot.from),to=from+Number(shot.end)-Number(shot.start);
+          if(!Number.isFinite(from)||!Number.isFinite(to)||from<0||to<=from)throw Error('请核对镜头入点和时长');
+          let file;
+          if(id==='same-film'){
+            if(body.edits.some(e=>e.source==='shot'&&((from<Number(e.end)-.0001&&to>Number(e.start)+.0001)||(e!==shot&&e.assetId==='same-film'&&Number(e.from)<to-.0001&&Number(e.from)+Number(e.end)-Number(e.start)>from+.0001))))throw Error('借用镜头与换画面区间或已选镜头重叠，请重新选择');
+            file=source;
+          }else if(/^take-[a-f0-9-]{36}$/.test(id)){
+            file=path.join(sourceDir,id+'.mp4');temporary.add(file);
+          } else {
+            const a=activeLibraryAssets().find(a=>a.id===id&&a.enabled&&!a.offline);
+            if(!a||from<Number(a.usableStart||0)||to>Number(a.usableEnd??a.duration)+.001||
+              (a.segments?.length&&!a.segments.some(s=>from>=s.start&&to<=s.end+.001)))throw Error('候选镜头已不可用或选段超出素材范围，请重新选取');
+            file=a.path;
+          }
+          const info=await probe(file);
+          if(!info.width||!(to<=(info.videoDuration||info.duration)+.001))throw Error('替换镜头太短或无法读取，请换一段或缩短区间');
+          takes.set(shot,file);
+        }
+        result=await require('./review-local-render').renderLocalEdits(body,{source,metadata,dir,run,ffmpeg:FFMPEG,ffprobe:FFPROBE,mediaDuration,createVoice,takes,python:OCR_PYTHON});
+      } finally {for(const file of temporary)await fsp.unlink(file).catch(()=>{})}
+      const task = {id:taskId,workspaceId:repairWorkspace,createdAt:new Date().toISOString(),type:'content-review-repair',reviewTaskId:body.taskId,sourceTaskId:metadata.sourceTaskId,sourceName:metadata.name,...result};
+      state.tasks.unshift(task); state.tasks=state.tasks.slice(0,100); await saveState();
+      return task;
+    }
+    const referenceSegment=require('./review-sound').selected(metadata,body.referenceIndex)||(metadata.segments||[]).find(s=>s.text && s.end-s.start>=3 && s.end-s.start<=8);
+    const {target:voice,timing}=await require('./review-sound').narrate({text,dir,run,ffmpeg:FFMPEG,measure:mediaDuration,generate:(part,sub)=>createVoice(part,mode,source,metadata.referenceText||metadata.transcript,sub,referenceSegment)});
     const voiceDuration = await mediaDuration(voice);
     const sourceDuration = await mediaDuration(source);
+    const gain=await require('./review-local-render').matchedGain({run,ffmpeg:FFMPEG,source,voice,start:0,span:sourceDuration});
     const outputDuration = voiceDuration + .12;
     const subtitle = path.join(dir, '修复字幕.srt');
-    await fsp.writeFile(subtitle, subtitleSrt(text, voiceDuration), 'utf8');
+    let count=0;
+    const cues=timing.flatMap(t=>{
+      const parts=splitSubtitleText(t.text);let pos=t.start;
+      const chars=parts.join('').length;
+      return parts.map(p=>{const from=pos;pos+=(t.end-t.start)*p.length/chars;return [++count,srtTime(from)+' --> '+srtTime(pos),p,''].join('\n')});
+    });
+    await fsp.writeFile(subtitle,cues.join('\n'),'utf8');
     const output = path.join(dir, '内容预审修复成片.mp4');
     const filters = [];
     if (outputDuration > sourceDuration + .03) filters.push(`tpad=stop_mode=clone:stop_duration=${(outputDuration - sourceDuration).toFixed(3)}`);
     const coverOriginalSubtitles = body.coverOriginalSubtitles !== false;
-    if (coverOriginalSubtitles) filters.push('drawbox=x=iw*0.04:y=ih*0.73:w=iw*0.92:h=ih*0.15:color=black@0.92:t=fill');
+    if (coverOriginalSubtitles) filters.push('split[main][sub];[sub]crop=iw*0.92:ih*0.15:iw*0.04:ih*0.73,boxblur=12:3:1:1[sm];[main][sm]overlay=main_w*0.04:main_h*0.73');
     const subtitleStyle = coverOriginalSubtitles
-      ? 'FontName=PingFang SC,FontSize=12,Outline=2,BorderStyle=1,Alignment=2,MarginV=55'
+      ? 'FontName=Microsoft YaHei,Bold=1,FontSize=13,Outline=1,Shadow=1,BorderStyle=1,Alignment=2,MarginV=46'
       : 'FontName=PingFang SC,FontSize=12,Outline=2,BorderStyle=3,BackColour=&H50000000,Alignment=2,MarginV=42';
     filters.push(`subtitles=filename='${subtitleFilterPath(subtitle)}':force_style='${subtitleStyle}'`);
-    const result = await run(FFMPEG, ['-y','-hide_banner','-loglevel','error','-i',source,'-i',voice,'-map','0:v:0','-map','1:a:0','-vf',filters.join(','),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-t',outputDuration.toFixed(3),'-movflags','+faststart',output]);
+    const result = await run(FFMPEG, ['-y','-hide_banner','-loglevel','error','-i',source,'-i',voice,'-map','0:v:0','-map','1:a:0','-af','aformat=channel_layouts=stereo,volume='+gain.toFixed(2)+'dB,alimiter=limit=0.96:level=0:release=15','-vf',filters.join(','),'-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-t',outputDuration.toFixed(3),'-movflags','+faststart',output]);
     if (result.code !== 0 || !fs.existsSync(output)) throw new Error(`修复成片生成失败：${result.stderr.slice(-260)}`);
     await fsp.writeFile(path.join(dir, '修复后口播文案.txt'), text, 'utf8');
-    const task = { id: taskId, workspaceId: state.workspaceId || 'default', createdAt: new Date().toISOString(), type: 'content-review-repair', sourceName: metadata.name, output, subtitle, voice, voiceMode: mode, duration: outputDuration, subtitleBurned: true, originalAudioReplaced: true };
-    state.tasks.unshift(task); state.tasks = state.tasks.slice(0, 30); await saveState();
+    const task = { id: taskId, workspaceId: repairWorkspace, createdAt: new Date().toISOString(), type: 'content-review-repair', reviewTaskId:body.taskId, sourceTaskId:metadata.sourceTaskId, sourceName: metadata.name, output, subtitle, voice, voiceMode: mode, duration: outputDuration, subtitleBurned: true, originalAudioReplaced: true };
+    state.tasks.unshift(task); state.tasks=state.tasks.slice(0,100); await saveState();
     return task;
   } finally {
     contentReviewRendering = false;
@@ -1718,8 +1793,16 @@ function srtTime(seconds) {
   return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(x).padStart(3,'0')}`;
 }
 
-async function createVoice(text, mode, reference, referenceText, dir) {
+async function createVoice(text, mode, reference, referenceText, dir, refSegment) {
   const output = path.join(dir, '口播.wav');
+  if(mode==='clone' && windowsCloneReady()){
+    const ref=path.join(dir,'参考声音.wav');
+    const result=await run(FFMPEG,['-y','-ss',String(refSegment?.start??0),'-i',reference,'-t',String(refSegment?refSegment.end-refSegment.start:8),'-vn','-ac','1','-ar','24000','-c:a','pcm_s16le',ref]);
+    if(result.code!==0)throw Error('原片参考音频提取失败');
+    const synth=await run(path.join(zipRuntime,'python/python.exe'),['-X','utf8',path.join(__dirname,'zipvoice_windows.py'),ref,refSegment?.text||referenceText,text,output]);
+    if(synth.code!==0)throw Error('Windows 原声克隆失败：'+synth.stderr.slice(-500));
+    return output;
+  }
   if (mode === 'clone') {
     if (!fs.existsSync(CLONE_PYTHON) || !fs.existsSync(CLONE_SCRIPT)) throw new Error('没有找到3.3本地克隆引擎');
     if (!reference || !referenceText) throw new Error('克隆原声需要选择参考素材并填写对应参考文字');
@@ -2773,14 +2856,16 @@ async function streamFile(req, res, file, disposition = false) {
     res.writeHead(206, { 'Content-Range': `bytes ${start}-${end}/${stat.size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end-start+1, 'Content-Type': type }); fs.createReadStream(file,{start,end}).pipe(res); return;
   }
   const headers = { 'Content-Length': stat.size, 'Content-Type': type, 'Accept-Ranges': 'bytes' };
-  if (disposition) headers['Content-Disposition'] = `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(file))}`;
+  const repair=disposition&&state.tasks.find(t=>t.type==='content-review-repair'&&t.output&&path.resolve(t.output)===path.resolve(file)&&/^[a-zA-Z0-9_-]{5,80}$/.test(t.id));
+  const exportName=repair?'SF-'+repair.id+'.mp4':path.basename(file);
+  if (disposition) headers['Content-Disposition'] = `attachment; filename*=UTF-8''${encodeURIComponent(exportName)}`;
   res.writeHead(200, headers); fs.createReadStream(file).pipe(res);
 }
 
 function serveStatic(res, pathname) {
   const file = path.normalize(path.join(PUBLIC, pathname === '/' ? 'index.html' : pathname));
   if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return false;
-  const ext = path.extname(file); const types = { '.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8' };
+  const ext = path.extname(file); const types = { '.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8' };
   res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); fs.createReadStream(file).pipe(res); return true;
 }
 
@@ -2996,6 +3081,7 @@ const productionService=require('./production-service').production({state:()=>st
   allowed:visibleJob,project:jobForReview,estimate:productionEstimate,library:outputLibrary,analyze:analyzeBenchmark,extensions:VIDEO_EXTS,benchmarks:BENCHMARKS,
   local:isLocalPageRequest,reply:json,readBody});
 
+const reviewLocalApi = require('./review-local-api')({python:OCR_PYTHON,root:ROOT,taskDir:contentReviewTaskDir,preview:assetPreviewFile,json,workspace:()=>state.workspaceId||'default',outputs:()=>state.tasks,port:PORT});
 ensureData().then(() => http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://127.0.0.1:${PORT}`); const p = url.pathname;
@@ -3609,7 +3695,7 @@ ensureData().then(() => http.createServer(async (req, res) => {
       const jobs=workspaceJobs.slice(0,10);
       const latestRender=workspaceJobs.find(job=>job.type==='render-batch'&&(!job.benchmarkId||job.benchmarkId===state.benchmark?.id));
       if(latestRender&&!jobs.includes(latestRender))jobs.push(latestRender);
-      return json(res, 200, { name:'镜策 ShotFlow', version:appVersion,phStudio:phMode.enabled,differencePolicy:POLICY, port:PORT, workspaceId:state.workspaceId||'default', workspaceName:state.workspaceName||'默认产品', libraryRoot:state.libraryRoot, assets:activeLibraryAssets(),...await wholeState(workflowContext()),libraryCleared:Boolean(clearedLibraryRoot()),libraryUnavailable:libraryUnavailable(),tasks, blockedHistoryCount:history.length-tasks.length, benchmark:state.benchmark, rendering, jobs, cloneReady:fs.existsSync(CLONE_PYTHON)&&fs.existsSync(CLONE_SCRIPT),whisperReady:fs.existsSync(WHISPER_BIN)&&fs.existsSync(WHISPER_MODEL) });
+      return json(res, 200, { name:'镜策 ShotFlow', version:appVersion,phStudio:phMode.enabled,differencePolicy:POLICY, port:PORT, workspaceId:state.workspaceId||'default', workspaceName:state.workspaceName||'默认产品', libraryRoot:state.libraryRoot, assets:activeLibraryAssets(),...await wholeState(workflowContext()),libraryCleared:Boolean(clearedLibraryRoot()),libraryUnavailable:libraryUnavailable(),tasks, blockedHistoryCount:history.length-tasks.length, benchmark:state.benchmark, rendering, jobs, reviewBuild:'1216focus3',reviewSmallReady:fs.existsSync(path.join(ROOT,'models','ggml-small-q5_1.bin')),contentReviewRendering,cloneReady:windowsCloneReady()||(fs.existsSync(CLONE_PYTHON)&&fs.existsSync(CLONE_SCRIPT)),whisperReady:fs.existsSync(WHISPER_BIN)&&fs.existsSync(WHISPER_MODEL) });
     }
     if (p === '/api/workspace/use' && req.method === 'POST') { const body=await readBody(req);const pending=workspaceSwitch.catch(()=>{}).then(()=>useWorkspace(body.id));workspaceSwitch=pending;const workspace=await pending;return json(res,200,{workspace,assets:workspace.assets}); }
     if (p === '/api/jobs' && req.method === 'GET') return json(res,200,{jobs:currentWorkspaceItems(state.jobs).map(publicJob).filter(visibleJob).slice(0,30)});
@@ -3619,6 +3705,102 @@ ensureData().then(() => http.createServer(async (req, res) => {
     if (p === '/api/draft' && req.method === 'GET') { const id=workspaceId(url.searchParams.get('workspace')||state.workspaceId||'default');const base=draftKey(url.searchParams.get('key'));const key=scopedDraftKey(base,id);const legacy=id==='default'?state.drafts?.[base]:null;return json(res,200,{draft:state.drafts?.[key]||legacy||null}); }
     if (p === '/api/draft' && req.method === 'POST') { const key=scopedDraftKey(url.searchParams.get('key'),url.searchParams.get('workspace')||state.workspaceId);const body=await readBody(req);return json(res,200,{draft:await saveDraft(key,body.draft)}); }
     if (p === '/api/draft' && req.method === 'DELETE') { const key=scopedDraftKey(url.searchParams.get('key'),url.searchParams.get('workspace')||state.workspaceId);state.drafts=state.drafts||{};delete state.drafts[key];await saveState();return json(res,200,{cleared:true}); }
+    if(p==='/api/finished/import' && req.method==='POST'){
+      const workspaceId=state.workspaceId||'default', upload=await receiveContentReviewVideo(req);
+      const media=await probe(upload.video);if(!media.duration)throw Error('无法识别成片');
+      const task={id:randomUUID(),workspaceId,createdAt:new Date().toISOString(),type:'finished-import',sourceName:upload.sourceName,output:upload.video,duration:media.duration};
+      state.tasks.unshift(task);await saveState();return json(res,200,{task});
+    }
+    if(p==='/api/content-review/local-text'&&req.method==='POST'&&req.headers['x-shotflow-local']==='review')return json(res,200,await require('./review-brain').suggest(await readBody(req)));
+    if(p==='/api/content-review/handoff' && req.method==='POST'){
+      if(!isLocalPageRequest(req))return json(res,403,{error:'请从本机成片预览送去预审'});
+      const body=await readBody(req);
+      const workspace=state.workspaceId||'default';
+      if(requestedWorkspace!==workspace)return json(res,409,{error:'请切回成片所在的商品'});
+      const task=outputLibrary.list(workspace).find(t=>t.id===body.id)||
+        currentWorkspaceItems(state.tasks).find(t=>t.id===body.id&&visibleTask(t));
+      if(!task?.output||!isAllowedMedia(task.output)||!VIDEO_EXTS.has(path.extname(task.output).toLowerCase()))
+        return json(res,404,{error:'当前商品找不到可用的成片任务'});
+      const stat=await fsp.stat(task.output);
+      if(await exclusions.blockedFile(workspace,task.output,stat))
+        return json(res,410,{error:'该文件已禁用'});
+      const taskDir=contentReviewTaskDir(Date.now()+'-'+randomUUID().slice(0,8));
+      await fsp.mkdir(taskDir);
+      const video=path.join(taskDir,'source'+path.extname(task.output));
+      try {
+        await fsp.copyFile(task.output,video);
+        const cues=await require('./review-brain').cues(task);
+        if((state.workspaceId||'default')!==workspace)throw Error('产品已切换，请重新送审');
+        const result=await transcribeContentReviewVideo(req,{taskDir,video,cues,
+          sourceTaskId:task.id,sourceName:task.sourceName||path.basename(task.output)});
+        return json(res,200,result);
+      } catch(error) {
+        await fsp.rm(taskDir,{recursive:true,force:true}).catch(()=>{});
+        throw error;
+      }
+    }
+    if (['/api/content-review/scene-cues','/api/content-review/feedback','/api/content-review/resume','/api/content-review/recent'].includes(p)) return await reviewLocalApi(req,res,url);
+    if(p==='/api/content-review/platform' && req.method==='GET'){
+      if(req.headers['x-shotflow-local']!=='review'||!['127.0.0.1:'+PORT,'localhost:'+PORT].includes(req.headers.host)||req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'仅限镜策本机页面'});
+      const query=url.searchParams.get('id'),tid=url.searchParams.get('taskId');
+      if(!tid&&!/^\d{1,24}$/.test(query))return json(res,400,{error:'请提供完整编号'});
+      const items=[];
+      for(const id of tid?[tid]:await fsp.readdir(CONTENT_REVIEW_UPLOADS).catch(e=>{if(e.code==='ENOENT')return [];throw e})){
+        if(!/^\d{10,}-[a-f0-9]{8}$/i.test(id))continue;
+        const f=path.join(contentReviewTaskDir(id),'platform-review.json');
+        if(!fs.existsSync(f))continue;
+        const rec=JSON.parse(await fsp.readFile(f,'utf8'));
+        if(rec.workspace!==(state.workspaceId||'default')||rec.taskId!==id)continue;
+        if(tid||[rec.id,rec.material,rec.plan,rec.account].includes(query))items.push(rec);
+      }
+      const official=await require('./qc-read')(DATA,state.workspaceId||'default',query,tid);
+      return json(res,200,{items:items.concat(official)});
+    }
+    if(p==='/api/content-review/shot-cues'&&req.method==='POST'){
+      if(req.headers['x-shotflow-local']!=='review'||!['127.0.0.1:'+PORT,'localhost:'+PORT].includes(req.headers.host)||req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'请从本机镜策选择镜头'});
+      const body=await readBody(req),dir=contentReviewTaskDir(body.taskId);
+      const meta=JSON.parse(await fsp.readFile(path.join(dir,'metadata.json'),'utf8'));
+      if((meta.workspaceId||'default')!==(state.workspaceId||'default'))throw Error('请回到原商品工作区');
+      const source=path.join(dir,path.basename(meta.source)),info=await probe(source);
+      const {start,end,from}=body,duration=end-start,total=info.videoDuration||info.duration;
+      if(![start,end,total].every(Number.isFinite)||start<0||duration<.1499||end>total+.001)throw Error('请核对原片起止时间');
+      if(from!=null&&(!Number.isFinite(from)||from<0||from+duration>total+.001||(from<end&&from+duration>start+.0001)))throw Error('请从本片其他位置选择足够长的片段');
+      const opts={start,duration};if(from!=null)opts.from=from;
+      const {stdout}=await require('node:util').promisify(require('node:child_process').execFile)(OCR_PYTHON,['-B','-X','utf8',path.join(ROOT,'review-shot-scan.py'),source,JSON.stringify(opts)],{windowsHide:true,timeout:180000,maxBuffer:12*1024*1024}).catch(()=>{throw Error('局部字幕识别未完成，请缩短区间重试或手动核对字幕')});
+      return json(res,200,JSON.parse(stdout));
+    }
+    if(p==='/api/content-review/candidate'&&req.method==='POST'){
+      if(req.headers['x-shotflow-local']!=='review'||!['127.0.0.1:'+PORT,'localhost:'+PORT].includes(req.headers.host)||req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'仅限镜策本机页面'});
+      const dir=contentReviewTaskDir(url.searchParams.get('taskId')),meta=JSON.parse(await fsp.readFile(path.join(dir,'metadata.json'),'utf8'));
+      if((meta.workspaceId||'default')!==(state.workspaceId||'default'))throw Error('请切回原商品工作区');
+      if(!/\.mp4$/i.test(req.headers['x-file-name']||''))throw Error('请选本机 MP4 镜头');
+      const id='take-'+randomUUID(),target=path.join(dir,id+'.mp4');
+      const upload=await receiveContentReviewVideo(req);
+      try{
+        const info=await probe(upload.video);
+        if(!info.width||!(info.duration>0))throw Error('请确认替换文件可播放');
+        await fsp.rename(upload.video,target);
+        setTimeout(()=>fsp.unlink(target).catch(()=>{}),1800000).unref();
+        return json(res,200,{id,duration:info.videoDuration||info.duration});
+      }finally{await fsp.unlink(upload.video).catch(()=>{});await fsp.rmdir(upload.taskDir).catch(()=>{})}
+    }
+    if (p === '/api/content-review/timeline' && req.method === 'GET') {
+      const id=url.searchParams.get('taskId');
+      const meta=JSON.parse(await fsp.readFile(path.join(contentReviewTaskDir(id),'metadata.json'),'utf8'));
+      if((meta.workspaceId||'default')!==(state.workspaceId||'default'))return json(res,409,{error:'请切回原商品工作区'});
+      return json(res,200,await timelineForReview(id));
+    }
+    if (p === '/api/content-review/recheck' && req.method === 'POST') {
+      const body = await readBody(req);
+      const task = state.tasks.find(t=>t.id===body.outputTaskId && t.type==='content-review-repair' && t.workspaceId===(state.workspaceId||'default'));
+      if (!task) throw Error('当前商品工作区找不到此导出任务');
+      const recheckStart=Date.now();
+      const sourceMeta=task.reviewTaskId?await fsp.readFile(path.join(contentReviewTaskDir(task.reviewTaskId),'metadata.json'),'utf8').then(JSON.parse).catch(e=>{if(e.code==='ENOENT')return {};throw e}):{};
+      const reviewModel=require('./review-asr').choose(sourceMeta.modelName==='ggml-small-q5_1.bin'?'small':'base',WHISPER_MODEL);
+      const result = await require('./content-review-recheck').recheckOutput({task,full:body.full===true,original:sourceMeta.source?path.join(contentReviewTaskDir(task.reviewTaskId),sourceMeta.source):null,originalSegments:sourceMeta.segments,riskTerms:body.riskTerms||[],run,ffmpeg:FFMPEG,ffprobe:FFPROBE,python:OCR_PYTHON,whisper:WHISPER_BIN,model:reviewModel,parseWhisper});
+      await require('./review-receipt').write(task,result,Date.now()-recheckStart).catch(()=>{result.receiptWarning='复检摘要未保存，下次打开请重新核对。'});
+      return json(res,200,result);
+    }
     if (p === '/api/content-review/status') return json(res, 200, await contentReviewStatus());
     if (p === '/api/content-review/transcribe' && req.method === 'POST') return json(res, 200, await transcribeContentReviewVideo(req));
     if (p === '/api/content-review/render' && req.method === 'POST') { const body=await readBody(req);return json(res,200,{task:await renderContentReviewVideo(body)}); }
@@ -3692,6 +3874,15 @@ ensureData().then(() => http.createServer(async (req, res) => {
     if (p === '/api/plan' && req.method === 'POST') { const body=await readBody(req); return json(res,200,{plan:createVariants(body.script||state.benchmark?.transcript,1)[0].plan,assets:activeLibraryAssets()}); }
     if (p === '/api/render' && req.method === 'POST') { const body=await readBody(req);if(body.actionReviewAuthorized===true&&!isLocalPageRequest(req))return json(res,403,{error:'请从本机镜策发起动作复核'});delete body.sceneVoices;return json(res,200,{task:await renderPlan(await withProductionContext(body))}); }
     if (p === '/api/render/batch' && req.method === 'POST') { const body=await readBody(req);if(body.actionReviewAuthorized===true&&!isLocalPageRequest(req))return json(res,403,{error:'请从本机镜策发起动作复核'});return json(res,200,await renderBatchBackground(await withProductionContext(body),async()=>{})); }
+    if (p === '/api/content-review/preview' && req.method==='GET') {
+      const folder=contentReviewTaskDir(url.searchParams.get('taskId'));
+      const meta=JSON.parse(await fsp.readFile(path.join(folder,'metadata.json'),'utf8'));
+      if((meta.workspaceId||'default')!==(state.workspaceId||'default'))return json(res,409,{error:'请切回原商品工作区'});
+      const input=path.join(folder,path.basename(meta.source));
+      if(!fs.existsSync(input))return json(res,404,{error:'草稿缺少原片，请重新导入'});
+      const playable=await assetPreviewFile({path:input},false);
+      return await streamFile(req,res,playable);
+    }
     if (p === '/api/media') return streamFile(req,res,url.searchParams.get('path')||'',false);
     if(p==='/api/library/preview'&&req.method==='GET'){
       if(url.searchParams.get('workspace')!==(state.workspaceId||'default'))return json(res,404,{error:'请切回素材所在产品'});

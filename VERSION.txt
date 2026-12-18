@@ -1,4 +1,4 @@
-ShotFlow Windows Complete 4.2.0
-Build date: 2026-12-08
-Target: Windows 10/11 x64
+ShotFlow Studio 12.3.0
+Windows x64 source tree
 Services: 127.0.0.1:3250 and 127.0.0.1:3260
+macOS Studio: 127.0.0.1:3263

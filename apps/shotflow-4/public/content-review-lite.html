@@ -5,33 +5,38 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:3260/content-review-lite.html')</script>
   <title>内容预审与修复 · 镜策 ShotFlow</title>
-  <link rel="stylesheet" href="styles.css?v=4.1.1">
-  <link rel="stylesheet" href="pink-dashboard.css?v=5.1.0-muted">
-  <link rel="stylesheet" href="content-review-lite.css?v=1.1.0">
-  <link rel="stylesheet" href="compact-ui.css?v=5.2.0-all-sections">
-</head>
+  <link rel="stylesheet" href="desk.css?v=1216e"><link rel="stylesheet" href="review-infilm.css?v=1216film"><link rel="stylesheet" href="review-focus.css?v=1216focus3"><link rel="stylesheet" href="xt-board.css?v=02"></head>
 <body class="lite-review-page">
   <aside>
     <div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div>
     <nav>
-      <button onclick="location.href='/modules/composer'+location.search">素材重组</button>
-      <button onclick="location.href='/'+location.search">对标智能裂变</button>
-      <button class="active" aria-current="page">内容预审修复</button>
-      <button onclick="location.href='/modules/voice'+location.search">智能口播</button>
-      <button onclick="location.href='/?history=1&amp;'+location.search.slice(1)">历史任务</button>
+      <button onclick="location.href='http://127.0.0.1:3250/?view=composer'">素材重组</button>
+      <button onclick="location.href='http://127.0.0.1:3250/?view=viral'">一键爆款</button>
+      <button onclick="location.href='/'">对标智能裂变</button>
+      <button class="active">内容预审修复</button>
+      <button onclick="location.href='http://127.0.0.1:3250/?view=voice'">智能口播</button>
+      <button onclick="location.href='http://127.0.0.1:3250/?view=history'">历史任务</button>
     </nav>
     <div class="aside-note"><b>预审修复已可用</b><span>口播识别、卡审定位与文案修改均在本机完成。</span><small>不上传第三方 · 不修改原文件</small></div>
   </aside>
   <main>
     <header class="lite-hero">
       <div><p class="eyebrow">LOCAL CONTENT REVIEW & REPAIR</p><h1>内容预审与修复</h1><p>自动识别视频口播、修改卡审点，并生成替换原声音和字幕的修复成片。</p></div>
-      <div class="lite-head-actions"><button class="ghost" onclick="location.href='/content-review.html'+location.search">完整能力与运行状态</button><span><i></i>当前可使用</span></div>
+      <div class="lite-head-actions"><a class="ghost" href="#sentenceRepair">进入逐句修复</a><button class="ghost" onclick="location.href='/content-review.html'">完整能力与运行状态</button><span><i></i>当前可使用</span></div>
     </header>
     <section class="lite-steps"><span class="active"><b>1</b>识别视频</span><i></i><span><b>2</b>预审修改</span><i></i><span><b>3</b>生成配音字幕</span><i></i><span><b>4</b>导出修复成片</span></section>
-    <section class="lite-layout">
+    <section class="review-hub" aria-label="视频复核">
+      <div class="review-nav"><a href="#importArea">导入视频</a><a href="#reviewClips">待复核片段 <b id="clipCount">—</b></a><a href="#softmaskReview">软膜历史案例</a><a href="#feedbackPanel">按成片编号查反馈</a><a href="#sentenceRepair">逐句修复</a><a href="#comparePanel" id="compareLink" hidden>试听前后</a></div>
+      <details id="recentReview" hidden></details><div id="reviewProgress" role="status">选择视频后，系统将依次识别口播、屏幕文字和画面线索。</div>
+    </section>
+    <section id="reviewClips" class="lite-card review-clips" hidden>
+      <div class="clip-top"><div><h2>值得人工复核的片段</h2><p id="clipSummary" role="status"></p></div><select id="clipFilter" aria-label="按来源筛选"><option>全部来源</option><option>口播</option><option>屏幕文字</option><option>画面</option></select></div>
+      <div class="clip-body"><div class="clip-screen"><video id="clipPlayer" controls playsinline preload="metadata"></video><div id="clipCaption"></div></div><div id="clipList"></div></div>
+    </section>
+    <section class="lite-layout" id="importArea">
       <article class="lite-card import-card">
-        <div class="lite-title"><span>01</span><div><h2>导入视频与文案</h2><p>视频仅用于本地预览，不会被上传。</p></div></div>
-        <label class="upload-box" for="videoInput"><input id="videoInput" type="file" accept="video/*"><b>选择视频并自动识别</b><small id="videoName">尚未选择视频</small></label>
+        <div class="lite-title"><span>01</span><div><h2>导入视频与文案</h2><p>原片仅在本机处理，识别后可逐句核对。</p></div></div>
+        <label>识别前填写商品词（可选）<input id="speechTerms" maxlength="120" placeholder="如 软膜、胶原、多肽" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;margin:7px 0 12px"></label><label class="upload-box" for="videoInput"><input id="videoInput" type="file" accept="video/*"><b>选择视频并自动识别</b><small id="videoName">尚未选择视频</small></label>
         <video id="videoPreview" controls playsinline></video>
         <div id="recognitionStatus" class="recognition-status"><span><i></i><b>选择视频后自动转成口播文案</b><small>Whisper 在本机运行，不上传第三方平台</small></span><button id="retryTranscribe" class="text-button" disabled>重新识别</button></div>
         <div class="field-head"><label for="scriptInput">口播或字幕文本</label><button id="importText" class="text-button">导入 TXT / SRT</button><input id="textFile" type="file" accept=".txt,.srt,text/plain" hidden></div>
@@ -40,30 +45,42 @@
         <p class="scope-note">视频、识别结果和修复成片均保存在本机，不上传第三方平台，也不会修改原文件。</p>
       </article>
       <article class="lite-card result-card">
-        <div class="lite-title"><span>02</span><div><h2>扫描结果</h2><p id="resultSummary">等待导入内容</p></div></div>
+        <div class="lite-title"><span>02</span><div><h2>文案规则扫描</h2><p id="resultSummary">等待导入内容</p></div></div>
         <div id="resultOverview" class="result-overview"><div><b>0</b><small>发现项</small></div><div><b>0</b><small>待处理</small></div><div><b>0</b><small>已处理</small></div></div>
         <button id="optimizeAll" class="optimize-all" disabled>一键优化全部卡审点</button>
-        <div id="findings" class="findings"><div class="empty-state"><b>尚未开始扫描</b><p>输入文案后点击“开始规则扫描”。</p></div></div>
+        <div id="study" class="qc-study"></div><div id="findings" class="findings"><div class="empty-state"><b>尚未开始扫描</b><p>输入文案后点击“开始规则扫描”。</p></div></div>
       </article>
       <article class="lite-card report-card">
         <div class="lite-title"><span>03</span><div><h2>确认稿与修复成片</h2><p>确认文案后生成新声音、新字幕 MP4。</p></div></div>
-        <label for="approvedText">处理后的确认稿</label>
-        <textarea id="approvedText" placeholder="扫描后将在这里生成确认稿"></textarea>
+        <label for="approvedText">确认稿 · 可编辑</label>
+        <textarea id="approvedText" placeholder="扫描后将在这里生成确认稿"></textarea><div class="qc-study" id="proof"></div>
         <div class="report-status"><span id="reportStatus">未扫描</span><small>结果仅作辅助提示，发布前仍需人工复核。</small></div>
         <div class="render-options">
-          <label>声音方案<select id="voiceMode"><option value="clone">克隆原声 · 推荐</option><option value="system">系统配音 · 更快</option></select></label>
-          <label class="check-row"><input id="cloneConsent" type="checkbox">我确认已获得该声音的克隆与使用授权</label>
+          <label>克隆参考片段<select id="refClip"><option value="">自动 · 局部优先相邻口播</option></select></label><button id="refPlay" type="button">试听所选参考句</button><label>声音方案<select id="voiceMode"><option value="clone">克隆原声 · 需授权</option><option value="system">系统配音 · 更快</option></select></label>
+          <label class="check-row"><input id="cloneConsent" type="checkbox">我确认本次使用的音色已获本人书面授权</label>
           <label class="check-row"><input id="coverOriginalSubtitles" type="checkbox" checked>遮盖原字幕并压入修改后的新字幕</label>
         </div>
-        <button id="renderVideo" class="primary" disabled>生成修复成片 MP4</button>
-        <div id="renderStatus" class="render-status"><b>等待视频与确认稿</b><small>成片会完全替换原声音，不保留旧音轨。</small></div>
+        <a class="qc-go" href="#sentenceRepair">逐句修复 · 保留其余原声 ↓</a><details><summary>高级 · 整片重配会替换全部原声</summary><button id="renderVideo" class="primary" disabled>整片重新配音并导出 MP4</button>
+        </details><div id="renderStatus" class="render-status"><b>等待视频与确认稿</b><small>成片会完全替换原声音，不保留旧音轨。</small></div>
         <div id="renderOutput" class="render-output" hidden><video id="outputPreview" controls playsinline></video><a id="downloadVideo" class="download-button">下载修复成片 MP4</a></div>
         <button id="exportReport" class="primary" disabled>导出 JSON 预审修复报告</button>
         <button id="copyApproved" class="ghost" disabled>复制确认稿</button>
       </article>
     </section>
-  </main>
+  <section class="lite-card sentence-panel feedback-panel" id="feedbackPanel">
+      <h2>按公司成片编号查反馈</h2>
+      <p>读取本机导出表，按编号精确匹配。查询结果仅代表表内记录。请展开「选择数据来源」，手动选择获准使用的表格。</p>
+      <details><summary>千川官方 API 备用通道 · 只读</summary><p>需由 IT 授权同步程序。同步后输入计划编号可整批查看，按素材编号可单查。页面查询只读本机快照，不发起投放。无成片编号时请用素材编号查询。</p></details><form id="qcLookup"><input id="qcNumber" inputmode="numeric" placeholder="成片 / 素材 / 计划 / 账户 ID" required maxlength="24" style="width:260px"><button class="primary" type="submit">查千川本机回传</button></form><div id="qcRecords" role="status"></div><form id="feedbackForm"><input id="companyId" aria-label="公司成片编号" placeholder="输入成片编号" maxlength="64" required autocomplete="off"><button class="primary" type="submit">查询本机记录</button></form>
+      <details><summary>选择数据来源</summary><input id="feedbackFile" type="file" accept=".xlsx,.csv"><button id="resetSheet">取消选择</button><p>支持 XLSX 第一张表或 UTF-8 CSV，最多 12 MB。需要成片 ID 和拒绝原因或审核状态。</p></details>
+      <p id="feedbackStatus" role="status"></p><div id="feedbackItems"></div>
+      <details id="versionBox"><summary>登记版本和复投关系</summary><p id="bindTarget"></p><p>请核对成片库分配的编号与文件版本。仅保存在本浏览器，不改公司记录。</p>
+      <label>版本名 <input id="versionName" placeholder="如 V2 修改字幕" maxlength="62"></label><label>上次成片编号 <input id="parentId" placeholder="首次投放可留空" maxlength="64"></label>
+      <button id="bindVersion" class="ghost">确认关联当前版本</button><p id="bindStatus" role="status"></p><div id="versionList"></div></details>
+      <details><summary>候选规则 <span id="candidateCount"></span></summary><p>只保存手工提炼的表达、原因和来源行号。确认后可带入商品规则表单，需人工保存才会参与检测。</p><div id="candidateList"></div></details>
+    </section>
+    <section class="lite-card sentence-panel" id="softmaskReview"><h2>软膜卡审时间线</h2><label>查看记录 <select id="softmaskCase"><option value="">选择成片或试跑规则</option><option value="current">查看当前视频复核线索</option></select></label><div id="softmaskMarks" aria-live="polite"></div></section><section class="lite-card sentence-panel" id="sentenceRepair"><h2>逐句修复</h2><p>核对口播和屏幕文字，点选句子回放。声音方案选「克隆原声」后，导出时会从原片提取参考声音，按确认句自动配音。默认保留立体声侧声道背景，单声道或居中音乐请提供从原片零秒对齐的独立伴奏。</p><p>局部修改只处理已确认且文字改变的句子。句子过长请拆短。配音前请确认片段内为同一位已授权说话人。</p><label>背景音乐 <select id="mixMode"><option value="original">保留原片氛围</option><option value="light">轻柔铺底 · 原创合成</option><option value="bright">轻快节奏 · 原创合成</option></select></label><label>音乐音量 <input id="mixLevel" type="range" min="0" max="100" value="30"></label><p>选择铺底后整片叠加音乐，口播期间自动压低。已有音乐建议保留原片。</p><div id="productRules"></div><details><summary>查看完整识别时间线</summary><div id="reviewTimeline"></div></details><label>原片独立伴奏（可选，MP3/WAV，最多 5 MB）<input type="file" accept="audio/*" id="repairBed"></label><div><select id="rowMode"><option value="focus">优先处理</option><option value="voice">全部口播</option><option value="subtitle">全部屏幕字幕</option><option value="all">全部</option></select> <input id="rowSearch" placeholder="搜索识别文字"> <button id="rowPrev">上一页</button> <span id="rowPage"></span> <button id="rowNext">下一页</button></div><div id="sentenceRows"></div><button class="primary" id="partialRender" disabled>导出已确认的局部修改</button><p id="partialStatus" role="status"></p></section>
+<section class="lite-card sentence-panel" id="comparePanel" hidden><h2>修改前后对比</h2><p id="listenExplanation"></p><label>修改时段 <select id="compareRange"></select></label> <button type="button" class="primary" id="comparePlay">播放修改前后</button><p role="status" id="compareLabel"></p><video id="compareVideo" playsinline style="display:block;max-height:450px;max-width:100%;margin:auto"></video></section><section class="lite-card sentence-panel"><h2>成片复检</h2><button id="recheckOutput" class="ghost" disabled>识别导出的 MP4 并核对</button><pre style="white-space:pre-wrap" id="recheckStatus" role="status"></pre></section></main>
   <div id="toast"></div>
-  <script src="content-review-lite.js?v=1.3.0-product-context"></script>
-</body>
+  <script src="review-focus.js?v=1216focus3"></script><script src="review-check.js?v=1216focus3"></script><script src="desk.js?v=1216focus3"></script><script src="review-rules.js?v=1216focus3"></script><script src="review-timeline-ui.js?v=1216focus3"></script><script src="content-review-lite.js?v=1216focus3"></script>
+<script src="review-fit.js?v=1216focus3"></script><script src="quality.js?v=1216focus3"></script><script src="review-listen.js?v=1216focus3"></script><script src="review-infilm.js?v=1216focus3"></script><script src="review-actions.js?v=1216focus3"></script><script src="review-workflow.js?v=1216focus3"></script><script src="softmask-review.js?v=1216h"></script><script src="review-evidence.js?v=1216focus3"></script><script src="review-hints.js?v=1216focus3"></script><script src="review-hub.js?v=1216focus3"></script><script src="review-platform.js?v=1216focus3"></script><script src="qc-entry.js"></script><script src="review-feedback.js?v=1216focus3"></script><script src="review-recent.js?v=1216focus3"></script><script src="xt-repair.js?v=02"></script><script src="xt-board.js?v=02"></script></body>
 </html>

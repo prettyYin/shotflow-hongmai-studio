@@ -1,0 +1,8 @@
+// 将以下事件绑定合并至裂变结果预览弹窗。请保留队友现有工作区变量和媒体访问校验。
+// 在弹窗内为成片增加 <button type="button" class="primary send-review">送去预审</button>。
+    body.querySelector('.send-review').onclick=()=>{
+      const query=new URLSearchParams({workspace:task.workspaceId||data.workspaceId||'default',product:data.workspaceName||currentProductName||'默认产品',fromTask:task.id});
+      location.href='/content-review-lite.html?'+query;
+    };
+    const repaired=data.tasks.find(t=>t.type==='content-review-repair'&&t.sourceTaskId===task.id);
+    if(repaired){const link=document.createElement('a');link.textContent='查看修复版';link.href=media(repaired.output);link.target='_blank';link.rel='noopener';body.querySelector('.send-review').after(link)}

@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>镜策 · 星图任务</title>
+<style>
+*{box-sizing:border-box}body{width:382px;background:#f6f6f9;margin:0;padding:15px;font:13px/1.65 "Microsoft YaHei UI",sans-serif;color:#232636}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}b{font-size:15px}section{border:1px solid #e7e7ed;border-radius:12px;background:#fff;padding:13px;margin:10px 0;overflow-wrap:anywhere}button{font:inherit;cursor:pointer;padding:6px 10px;background:#fff;color:#a0335a;border:1px solid #ebdae1;border-radius:8px}button.main{width:100%;color:white;background:#a6335e;font-weight:bold;margin-top:12px}button:disabled{opacity:.5;cursor:default}small,p,.hint{display:block;color:#656c80;font-size:12px;margin:4px 0}label{display:block;color:#803251;background:#fcf0f4;padding:10px;border-radius:8px}#msg{color:#903419}#jobs{max-height:270px;overflow:auto}#jobs button{margin:7px 6px 0 0}input{accent-color:#ad355e;vertical-align:middle}#ask{white-space:pre-wrap}.small{font-size:12px}
+</style>
+<header><b>镜策 · 星图审核</b><button id="show">Windows 反馈表 ↗</button><button id="showMac">Mac 反馈表 ↗</button></header>
+<section><div id="tip">正在读取当前星图详情…</div>
+<div id="form" hidden><p id="who"></p><label id="opt"><input id="grant" type="checkbox"> 仅本次上传，如审核不通过，允许自动转人工并发送一次以下消息。<div id="ask"></div></label>
+<button id="start" class="main">开始只读跟踪</button>
+<small>会新开一个后台任务页。每 10 分钟查看最新上传，客服另页保留。请保留该标签。</small></div>
+<div id="msg" role="status"></div></section>
+<div class="bar"><b>正在跟踪</b><span id="count" class="hint"></span></div>
+<div id="jobs"></div>
+<small>同一时间只处理一场客服会话。确认客服已处理后，在这里点「结束跟踪」再处理下一条。暂停不会撤回已发消息。</small>
+<script src="core.js"></script><script src="popup.js"></script></html>

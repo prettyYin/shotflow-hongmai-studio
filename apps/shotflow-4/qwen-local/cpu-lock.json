@@ -1,0 +1,332 @@
+[
+  {
+    "name": "cpu/ggml-base.dll",
+    "local": "14c52968cd43f708b1ae784b69e0ee7dc0cca8cdbaa9195ae2e30c791c860ad3",
+    "size": 858112,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-alderlake.dll",
+    "local": "b3d559023539d1fb7da3a4c37cadc3cb78cde2be2c519385a9a269bd682f5d1a",
+    "size": 1521664,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-cannonlake.dll",
+    "local": "af600da7624b6ea3e085f1f18b626572ff726e15a7c270f44e57b6ba861969ef",
+    "size": 1756672,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-cascadelake.dll",
+    "local": "51fafef43e78b67402c5c8fde1b163a120db30c1ab8a628f07250f2205a1ad36",
+    "size": 1726464,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-cooperlake.dll",
+    "local": "0f2d925959ce247d611b5d36818329edf7cf479bcfd7d953471be1778ed833ee",
+    "size": 1735168,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-haswell.dll",
+    "local": "71a738bce2772bdcf25dbe2fba793d854af35e0f215274624236b11d16a3c253",
+    "size": 1528320,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-icelake.dll",
+    "local": "851a5b4714713e1e07b83073d2db6e4867d203fe246868beed285c2f02d13b03",
+    "size": 1735168,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-ivybridge.dll",
+    "local": "6102a2310b2f321af93e08b22c5cdd3b319c537ff7ec38ae48ab45980650e0b0",
+    "size": 1393664,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-piledriver.dll",
+    "local": "086b57808b0a93c97d5ebfe5b020a11322452af29f8e1ae12c55b7ae062c2f6a",
+    "size": 1389056,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-sandybridge.dll",
+    "local": "fc78b79e170f9f5bac84a7d764e48ce3a26db3868f319119bff1371ef2b27397",
+    "size": 1364992,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-sapphirerapids.dll",
+    "local": "a91de826b78e61782289a87cba4d3105041c3290f86de17601c4590654ae24cd",
+    "size": 2013696,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-skylakex.dll",
+    "local": "1d9ccd86d5796ca1450899bebd2357e0f9c366fdddfdd3d444870b0f9d5fe968",
+    "size": 1747968,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-sse42.dll",
+    "local": "2761e5f80c13b352acbf4b9546b7d2cd95e9f7611d4a13ed8f6baa57af1bf9d8",
+    "size": 988160,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-x64.dll",
+    "local": "e3e602b29aa666259bf9df0e2343e41d80f6a4c805b2e6ea45c4ea8861765655",
+    "size": 979968,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-cpu-zen4.dll",
+    "local": "c0d1b56293e3f6a5ea9f63b090a70ed770bf9d9deda28112f8ef32966a05fb82",
+    "size": 1743872,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-rpc-server.exe",
+    "local": "de99fcb63c4545289e8bc56958f155049114b7c853064f42030fe6d86693d3d6",
+    "size": 121344,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml-rpc.dll",
+    "local": "f6be6111aacdd7cad7e98791b335b17639800d0824b6c547c36e855dfd397e41",
+    "size": 250368,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/ggml.dll",
+    "local": "a9fb97cdaef9bea644c6c0590e64e9ab286cf95265408dec0393b45400c9f7f5",
+    "size": 78848,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/libomp.dll",
+    "local": "1e4222f195d84e7355109d778e751dfe3c085e42c947f7fe3d7853181329dd40",
+    "size": 856064,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-batched-bench-impl.dll",
+    "local": "d45579e9d3abb6da9f3de2459fdf2a7406ff033d65e68cce640ec782c465750b",
+    "size": 62976,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-batched-bench.exe",
+    "local": "4e94bf93758acbf831d7ba99acae26352e4439f490195fc2d85da3eed45ed6bb",
+    "size": 10240,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-bench-impl.dll",
+    "local": "ce04db6a92c1b6ec2d0ec4c8ffa1f581e3a1dc6a8e6a269c66b20375a13e0787",
+    "size": 408576,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-bench.exe",
+    "local": "c45ac4aa771c4505b3dcd6a048e74a7ee5372d2ffad6ed5b597d943fb675bec8",
+    "size": 9728,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-cli-impl.dll",
+    "local": "06a9949b4def1369c177561b53aaeac7c9c1c2a882e31715e14ad742d20c0228",
+    "size": 3448320,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-cli.exe",
+    "local": "415909ccb3736e7d6da3f00f65bd83166f8193b735f4452793abade365e9f922",
+    "size": 9728,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-common.dll",
+    "local": "d10eb5eaf0f4cbb0d74aeade34f46ede278ec02863ca0e8c7192023cdb23c60f",
+    "size": 8875008,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-completion-impl.dll",
+    "local": "f228ee4b2a01fc794fd049e2c1d19190137b8a9683f33498ebe7daaa6560ac3f",
+    "size": 142848,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-completion.exe",
+    "local": "8236975191fb82e4531cfe236fe2af36af8b53cd1cd28c5cbae2dae26f04bb6e",
+    "size": 10240,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-connect.exe",
+    "local": "b3d08d4e2fdc4e27722903bf7716c47b2caad6fa9790d211f172acaf0055a82b",
+    "size": 11804160,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-fit-params-impl.dll",
+    "local": "31be142a6d3b185ce3e2ba079553079f7636489589774731e3b973ee5f2f5eb6",
+    "size": 48640,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-fit-params.exe",
+    "local": "79a8f7cf6eac35ee9e3dc6a56a4fb96c95b7bd4f91f471cebd48111b28a7cf83",
+    "size": 10240,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-gemma3-cli.exe",
+    "local": "b305249699806bea7a8761e3600f2c867d53ce8fcf0123ce65a25216e0a5f2d6",
+    "size": 27648,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-gguf-split.exe",
+    "local": "8b7d32c1385b91f3165b8dc55c83c64c57f039424f8a12afc82d4ff0b93261c4",
+    "size": 61952,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-imatrix.exe",
+    "local": "91a8efe718ba629a0c22784855f8931cc7fa8f9662f5a39638fdd680dbbe1e11",
+    "size": 257024,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-llava-cli.exe",
+    "local": "b305249699806bea7a8761e3600f2c867d53ce8fcf0123ce65a25216e0a5f2d6",
+    "size": 27648,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-minicpmv-cli.exe",
+    "local": "b305249699806bea7a8761e3600f2c867d53ce8fcf0123ce65a25216e0a5f2d6",
+    "size": 27648,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-mtmd-cli.exe",
+    "local": "3ca3d305f0133cf54254f98d807e8de303a2a733a066dfbb9ee84788617c2dfa",
+    "size": 99840,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-mtmd-debug.exe",
+    "local": "f8ed219eb7c4726f18ee30040af5ccb0ba5578655742b80482003e3402ec3315",
+    "size": 57856,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-perplexity-impl.dll",
+    "local": "ffadb1203c63156e99ea9f81c6241eff8abc31fe65ff9604c4c4274e50032008",
+    "size": 199168,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-perplexity.exe",
+    "local": "584fff6836fe71bf7c692fbad8d5dc95ce1d0effb88813f19eccc7521e1a56a7",
+    "size": 10240,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-quantize-impl.dll",
+    "local": "7b51bb24dc8c0f616b1e9bb2dde85e3dff6589845eed5d3ad5a3f08e55495296",
+    "size": 166912,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-quantize.exe",
+    "local": "8217b03953dead286f435c99dcf2e9a8c7906ddab028bfc4a3a2251318d874d6",
+    "size": 10240,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-qwen2vl-cli.exe",
+    "local": "b305249699806bea7a8761e3600f2c867d53ce8fcf0123ce65a25216e0a5f2d6",
+    "size": 27648,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-results.exe",
+    "local": "c1aaa580ec7e508ee024577d15e61557b3185ad805c6d7a68737927673e7e58e",
+    "size": 48128,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-server-impl.dll",
+    "local": "cd2682bfe6d385c22d54d61e0b1c68b4d78f78e2870344ade76fff139c384fce",
+    "size": 10347008,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-server.exe",
+    "local": "6f9085f920fd5f6cf5e884e895b3c49b1a14b93b9b0836a0f63be01388027f49",
+    "size": 10240,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-tokenize.exe",
+    "local": "9ede4e9d89784b930e6afba81423715f244a4aacf31b72c35f4cf726fc45ab4c",
+    "size": 60416,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama-tts.exe",
+    "local": "a89266f5e60bfa6a5e869a9242b3b45879649c1995b8af260c3368d27a52bb4f",
+    "size": 49664,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama.dll",
+    "local": "0841faf8bf704e26784187a187aaa706e3cba83fa19bfdcd8d7a508f04d3353b",
+    "size": 4420608,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/llama.exe",
+    "local": "ce396e08cb36c72ecae55af631fe6a710cd6fba433b0df5e41e0445e6adadc70",
+    "size": 3477504,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/msvcp140.dll",
+    "local": "e63a1f9835d4093827fa79a031ced73d53fbe82a717a16fe68630fc08aa2902c",
+    "size": 653576,
+    "source": "Microsoft Edge 159.0.4402.55 · Microsoft VC Runtime 14.51.36247.0 (Microsoft proprietary, local use only)"
+  },
+  {
+    "name": "cpu/msvcp140_codecvt_ids.dll",
+    "local": "3f78f8f2b505cc167374cd42c148c367a1137159f714604c840e537590daafe4",
+    "size": 41264,
+    "source": "Microsoft Edge 159.0.4402.55 · Microsoft VC Runtime 14.51.36247.0 (Microsoft proprietary, local use only)"
+  },
+  {
+    "name": "cpu/mtmd.dll",
+    "local": "45e8f759d5de4a5dc35a8ba1702aca5298c126f23dbfcd167d4ffd462095c465",
+    "size": 3364352,
+    "source": "llama.zip MIT b13265"
+  },
+  {
+    "name": "cpu/vcruntime140.dll",
+    "local": "5b1ec5a30166f84e8be59456abdb485a9b59c68a08ff55ba14b4905f5f47e320",
+    "size": 188720,
+    "source": "Microsoft Edge 159.0.4402.55 · Microsoft VC Runtime 14.51.36247.0 (Microsoft proprietary, local use only)"
+  },
+  {
+    "name": "cpu/vcruntime140_1.dll",
+    "local": "e1171827b22bacca552912d3693073a41cce57e77037191cf816022cc089a643",
+    "size": 60168,
+    "source": "Microsoft Edge 159.0.4402.55 · Microsoft VC Runtime 14.51.36247.0 (Microsoft proprietary, local use only)"
+  }
+]

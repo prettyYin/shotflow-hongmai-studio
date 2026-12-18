@@ -196,7 +196,7 @@
     extra.className='jc-fold jc-file';
     extra.innerHTML='<summary>视频信息</summary><div class="jc-tools"></div>';
     const tools=extra.querySelector('.jc-tools');
-    for(const el of actions.querySelectorAll('button,a:not(.primary)'))tools.append(el);
+    for(const el of actions.querySelectorAll('button,a:not(.primary):not(.send-review)'))tools.append(el);
     for(const p of body.querySelectorAll('p:not([role=status])'))extra.append(p);
     if(task.comparisonFile){
       const a=document.createElement('a');

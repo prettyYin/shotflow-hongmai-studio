@@ -3,7 +3,7 @@ setlocal EnableExtensions
 title ShotFlow Windows
 cd /d "%~dp0"
 
-for %%F in ("runtime\node.exe" "runtime\bin\ffmpeg.exe" "runtime\bin\ffprobe.exe" "runtime\bin\whisper-cli.exe" "runtime\python\python.exe" "apps\v3-voice-clone\models\ggml-base.bin" "apps\v3-voice-clone\server.js" "apps\shotflow-4\server.js" "SHOTFLOW-SERVICES.ps1") do if not exist %%F goto :missing
+for %%F in ("runtime\node.exe" "runtime\bin\ffmpeg.exe" "runtime\bin\ffprobe.exe" "runtime\bin\whisper-cli.exe" "runtime\python\python.exe" "apps\v3-voice-clone\models\ggml-base.bin" "apps\v3-voice-clone\server.js" "apps\shotflow-4\server.js" "apps\shotflow-4\studio-v11.js" "SHOTFLOW-SERVICES.ps1") do if not exist %%F goto :missing
 
 if not exist "data\voice" mkdir "data\voice"
 if not exist "data\shotflow" mkdir "data\shotflow"
@@ -22,6 +22,7 @@ set "VIDEO_FISSION_DATA_DIR=%~dp0data\voice"
 set "VIDEO_FISSION_PORT=3250"
 set "VIDEO_FISSION_HOST=127.0.0.1"
 set "PORT=3260"
+set "JINGCE_PORT=3260"
 set "PYTHONUTF8=1"
 
 echo Starting ShotFlow...

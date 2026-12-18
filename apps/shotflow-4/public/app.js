@@ -540,6 +540,26 @@ function showVideoInfo(body,task,batch=[]){
     ${task.manifest?`<a href="${download(task.manifest)}">分镜与生成记录</a>`:''}</div>`;
   const actions=body.querySelector('.finished-downloads');
   setVideoExport(actions.querySelector('a.primary'),task);
+  if(task.id && task.output && task.type!=='content-review-repair'){
+    const query=new URLSearchParams({workspace:task.workspaceId||currentWorkspaceId,
+      product:currentProductName,fromTask:task.id});
+    const link=document.createElement('a');
+    link.className='send-review';
+    link.textContent='送去预审';
+    link.href='/content-review-lite.html?'+query;
+    link.target='_blank';
+    link.rel='noopener';
+    actions.append(link);
+    const repaired=data.tasks?.find(t=>t.type==='content-review-repair'&&t.sourceTaskId===task.id&&t.output);
+    if(repaired){
+      const result=document.createElement('a');
+      result.textContent='查看修复版';
+      result.href=media(repaired.output);
+      result.target='_blank';
+      result.rel='noopener';
+      actions.append(result);
+    }
+  }
   if(batch.length>1){
     const link=document.createElement('a');
     link.className='ghost';

@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "镜策 · 星图审核跟踪",
+  "description": "按星图任务的最新作品查阅审核原因。仅在当前版本明确授权后，尝试转人工并发送一次提审请求。",
+  "version": "0.2.1",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://xingtu.cn/*",
+    "http://127.0.0.1:3260/*",
+    "https://www.xingtu.cn/*",
+    "http://127.0.0.1:3263/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "跟踪当前星图视频"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://xingtu.cn/sup/creator/submission/detail/*",
+        "https://www.xingtu.cn/sup/creator/submission/detail/*"
+      ],
+      "js": [
+        "xt-page.js",
+        "xt-chat.js",
+        "reader.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://127.0.0.1:3260/content-review-lite.html*",
+        "http://127.0.0.1:3263/content-review-lite.html*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  }
+}

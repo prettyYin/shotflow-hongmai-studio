@@ -5,7 +5,7 @@ $root = $PSScriptRoot
 $node = Join-Path $root 'runtime\node.exe'
 $apps = @(
     @{ Port = 3250; Script = 'apps\v3-voice-clone\server.js' }
-    @{ Port = 3260; Script = 'apps\shotflow-4\server.js' }
+    @{ Port = 3260; Script = 'apps\shotflow-4\studio-v11.js' }
 )
 
 function Get-Listener($port) {
