@@ -45,12 +45,12 @@ try {
         }
     }
 
-    # Start HongMai Studio FastAPI backend on port 8000
+    # Start HongMai Studio FastAPI backend on port 18000
     $hmBackend = Join-Path $root 'apps\hongmai-studio\backend'
-    if ((Test-Path $hmBackend) -and @(Get-Listener 8000).Count -eq 0 -and (Test-Path $uv)) {
-        $hmOut = Join-Path $root 'logs\hongmai-8000.log'
-        $hmErr = Join-Path $root 'logs\hongmai-8000-error.log'
-        $started += Start-Process -FilePath $uv -ArgumentList 'run', '--python', '3.12', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000' `
+    if ((Test-Path $hmBackend) -and @(Get-Listener 18000).Count -eq 0 -and (Test-Path $uv)) {
+        $hmOut = Join-Path $root 'logs\hongmai-18000.log'
+        $hmErr = Join-Path $root 'logs\hongmai-18000-error.log'
+        $started += Start-Process -FilePath $uv -ArgumentList 'run', '--python', '3.12', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '18000' `
             -WorkingDirectory $hmBackend -WindowStyle Hidden -RedirectStandardOutput $hmOut -RedirectStandardError $hmErr -PassThru
     }
 

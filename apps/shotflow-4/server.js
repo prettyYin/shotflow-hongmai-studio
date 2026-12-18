@@ -3089,10 +3089,10 @@ ensureData().then(() => http.createServer(async (req, res) => {
       const targetPath = p.startsWith('/hongmai') ? (p.slice(8) || '/') + url.search : url.pathname + url.search;
       const proxyReq = http.request({
         hostname: '127.0.0.1',
-        port: 8000,
+        port: 18000,
         path: targetPath,
         method: req.method,
-        headers: { ...req.headers, host: '127.0.0.1:8000' }
+        headers: { ...req.headers, host: '127.0.0.1:18000' }
       }, (proxyRes) => {
         res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
         proxyRes.pipe(res);
