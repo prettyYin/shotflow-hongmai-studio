@@ -24,13 +24,6 @@
   </aside>
   <main>
     <div class="app-topbar">
-      <div class="topbar-navigation" aria-label="工作台快捷导航">
-        <button class="active" id="topNavComposer" onclick="document.getElementById('navComposer').click()"><span>▣</span>内容工作台</button>
-        <button id="topNavViral" onclick="document.getElementById('navViral').click()"><span>✦</span>爆款重组</button>
-        <button id="topNavBenchmark"><span>◈</span>对标裂变</button>
-        <button id="topNavReview"><span>✓</span>预审修复</button>
-        <button id="topNavVoice" onclick="document.getElementById('navVoice').click()"><span>◉</span>智能口播</button>
-      </div>
       <div class="topbar-workspace-context" aria-label="当前产品工作区">
         <span>当前产品</span>
         <select id="workspaceSelect" title="切换后，所有模块只读取该产品数据"><option value="default">默认产品</option></select>
@@ -322,5 +315,66 @@
   <input id="viralUploadInput" type="file" accept="video/*,.mkv,.m4v" multiple hidden>
   <input id="normalUploadInput" type="file" accept="video/*,.mkv,.m4v" multiple hidden>
   <script src="./app.js?v=5.4.1-1218"></script>
+<script>
+(function () {
+  var navBench = document.getElementById('navBenchmark');
+  var navReview = document.getElementById('navReview');
+  var main = document.querySelector('main');
+  if (!main) return;
+  var embedWrap = null;
+  var embedFrame = null;
+
+  function showEmbed(url, activeBtn) {
+    Array.from(main.children).forEach(function (el) {
+      if (el.id !== 'sf-embed-wrap' && !el.classList.contains('app-topbar')) {
+        el.dataset.prevDisplay = el.style.display || '';
+        el.style.display = 'none';
+      }
+    });
+    if (!embedWrap) {
+      embedWrap = document.createElement('div');
+      embedWrap.id = 'sf-embed-wrap';
+      embedWrap.style.cssText = 'width:100%;height:calc(100vh - 64px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#fff;';
+      embedFrame = document.createElement('iframe');
+      embedFrame.style.cssText = 'width:100%;height:100%;border:none;';
+      embedWrap.appendChild(embedFrame);
+      main.appendChild(embedWrap);
+    }
+    if (embedFrame.src !== url) embedFrame.src = url;
+    embedWrap.style.display = 'block';
+    document.querySelectorAll('aside nav button').forEach(function (b) { b.classList.remove('active'); });
+    if (activeBtn) activeBtn.classList.add('active');
+  }
+
+  function hideEmbed() {
+    if (embedWrap) embedWrap.style.display = 'none';
+    Array.from(main.children).forEach(function (el) {
+      if (el.id !== 'sf-embed-wrap' && !el.classList.contains('app-topbar') && el.dataset.prevDisplay !== undefined) {
+        el.style.display = el.dataset.prevDisplay;
+        delete el.dataset.prevDisplay;
+      }
+    });
+  }
+
+  if (navBench) {
+    navBench.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showEmbed('http://127.0.0.1:3260/', navBench);
+    }, true);
+  }
+  if (navReview) {
+    navReview.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showEmbed('http://127.0.0.1:3260/content-review-lite.html', navReview);
+    }, true);
+  }
+  ['navComposer', 'navViral', 'navVoice', 'navHistory'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', hideEmbed, true);
+  });
+})();
+</script>
 </body>
 </html>
