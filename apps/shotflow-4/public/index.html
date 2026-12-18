@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><script>document.documentElement.style.visibility='hidden';</script><script src="/auth-gate.js"></script><style>.topbar-brand, .brand-pill, [data-more-toggle], #moreMenuBtn, .more-menu-wrap, body.production-workspace > aside { display: none !important; } body.production-workspace > main { margin-left: 0 !important; width: 100% !important; max-width: 100% !important; }</style><meta name="viewport" content="width=device-width,initial-scale=1"><script>if(location.protocol==='file:')location.replace('http://127.0.0.1:3260/')</script><title>镜策 ShotFlow 9.2</title><link rel="stylesheet" href="styles.css?v=4.1.0"><link rel="stylesheet" href="enhancements.css?v=4.0.1"><link rel="stylesheet" href="pipeline.css?v=4.1.0"><link rel="stylesheet" href="pink-dashboard.css?v=5.0.0"><link rel="stylesheet" href="compact-ui.css?v=5.2.0-all-sections"><link rel="stylesheet" href="storyboard.css?v=preview-14"><link rel="stylesheet" href="production-workspace.css?v=7"><link rel="stylesheet" href="studio.css?v=14"><link rel="stylesheet" href="whole-library.css?v=3"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><script src="/auth-gate.js"></script><style>.topbar-brand, .brand-pill, [data-more-toggle], #moreMenuBtn, .more-menu-wrap, body.production-workspace > aside, .jingce .production-header h1::before, .jingce .production-header .status, #jcMore { display: none !important; } body.production-workspace > main { margin-left: 0 !important; width: 100% !important; max-width: 100% !important; }</style><meta name="viewport" content="width=device-width,initial-scale=1"><script>if(location.protocol==='file:')location.replace('http://127.0.0.1:3260/')</script><title>镜策 ShotFlow 9.2</title><link rel="stylesheet" href="styles.css?v=4.1.0"><link rel="stylesheet" href="enhancements.css?v=4.0.1"><link rel="stylesheet" href="pipeline.css?v=4.1.0"><link rel="stylesheet" href="pink-dashboard.css?v=5.0.0"><link rel="stylesheet" href="compact-ui.css?v=5.2.0-all-sections"><link rel="stylesheet" href="storyboard.css?v=preview-14"><link rel="stylesheet" href="production-workspace.css?v=7"><link rel="stylesheet" href="studio.css?v=14"><link rel="stylesheet" href="whole-library.css?v=3"></head>
 <body class="production-workspace"><aside><div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div><nav>
   <button data-nav-target="/modules/composer">素材重组</button>
   <button class="active" aria-current="page">对标智能裂变</button>
@@ -103,39 +103,5 @@
   </div>
   <div id="historyOutput"></div>
 </dialog>
-<div id="toast"></div><script src="original-locks.js?v=11"></script><script src="delivery.js?v=16"></script><script src="replacement-budget.js?v=3"></script><script src="plan-preview.js?v=1"></script><script src="whole-library.js?v=4"></script><script src="framework-ui.js?v=12.3.0"></script><script src="app.js?v=12.3.0"></script><script src="recognition-roi.js?v=1"></script><script src="recognition-sync.js?v=5"></script><script src="recognition-ui.js?v=6"></script><script src="story-groups.js?v=10"></script><script src="story-groups-ui.js?v=17"></script><script src="storyboard-ai-ui.js?v=10"></script><script src="match-trial.js?v=12.3.0"></script><script src="mediakit-ui.js?v=8"></script><script src="finished-materials-ui.js?v=12.3.0"></script><link rel="stylesheet" href="ph-studio.css?v=103"><script src="ph-studio.js?v=11"></script><script src="studio.js?v=12.3.0"></script><link rel="stylesheet" href="workbench.css?v=20"><script src="result-ui.js?v=12.3.0"></script><script src="output-actions.js?v=12.3.0"></script><script src="source-ranges-ui.js?v=7"></script><script src="shortfall.js?v=2"></script><script src="stock-ui.js?v=12.3.0"></script><link rel="stylesheet" href="quick-workbench.css?v=12.3.0"><script src="quick-workbench.js?v=12.3.0"></script><script src="workbench.js?v=12.3.0"></script><script>
-window.addEventListener('DOMContentLoaded', function () {
-  setTimeout(function () {
-    var keep = ['生成视频', '我的成片', '素材库'];
-    document.querySelectorAll('header, .ph-topbar, .studio-topbar, nav').forEach(function (bar) {
-      if (bar.textContent && bar.textContent.indexOf('生成视频') !== -1) {
-        var hdr = document.createElement('div');
-        hdr.style.cssText = 'margin:12px 0 8px 20px;';
-        hdr.innerHTML = '<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">BENCHMARK FISSION · V3.0</div><h1 style="font-size:24px;font-weight:700;color:#0f172a;margin:0;">对标智能裂变</h1>';
-        if (bar.parentElement) bar.parentElement.insertBefore(hdr, bar);
-        Array.from(bar.children).forEach(function (ch) {
-          var t = (ch.textContent || '').trim();
-          var isKeep = (t === '生成视频' || t === '我的成片' || t === '素材库');
-          if (!isKeep) {
-            if (ch.querySelector && (ch.querySelector('button') || ch.children.length > 0)) {
-              Array.from(ch.children).forEach(function (sub) {
-                var st = (sub.textContent || '').trim();
-                if (st !== '生成视频' && st !== '我的成片' && st !== '素材库') {
-                  sub.style.display = 'none';
-                }
-              });
-              if (!ch.textContent.includes('生成视频') && !ch.textContent.includes('我的成片') && !ch.textContent.includes('素材库')) {
-                ch.style.display = 'none';
-              }
-            } else {
-              ch.style.display = 'none';
-            }
-          }
-        });
-      }
-    });
-    document.documentElement.style.visibility = 'visible';
-  }, 0);
-});
-</script>
+<div id="toast"></div><script src="original-locks.js?v=11"></script><script src="delivery.js?v=16"></script><script src="replacement-budget.js?v=3"></script><script src="plan-preview.js?v=1"></script><script src="whole-library.js?v=4"></script><script src="framework-ui.js?v=12.3.0"></script><script src="app.js?v=12.3.0"></script><script src="recognition-roi.js?v=1"></script><script src="recognition-sync.js?v=5"></script><script src="recognition-ui.js?v=6"></script><script src="story-groups.js?v=10"></script><script src="story-groups-ui.js?v=17"></script><script src="storyboard-ai-ui.js?v=10"></script><script src="match-trial.js?v=12.3.0"></script><script src="mediakit-ui.js?v=8"></script><script src="finished-materials-ui.js?v=12.3.0"></script><link rel="stylesheet" href="ph-studio.css?v=103"><script src="ph-studio.js?v=11"></script><script src="studio.js?v=12.3.0"></script><link rel="stylesheet" href="workbench.css?v=20"><script src="result-ui.js?v=12.3.0"></script><script src="output-actions.js?v=12.3.0"></script><script src="source-ranges-ui.js?v=7"></script><script src="shortfall.js?v=2"></script><script src="stock-ui.js?v=12.3.0"></script><link rel="stylesheet" href="quick-workbench.css?v=12.3.0"><script src="quick-workbench.js?v=12.3.0"></script><script src="workbench.js?v=12.3.0"></script>
 </body></html>

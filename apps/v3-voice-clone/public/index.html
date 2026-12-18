@@ -20,7 +20,7 @@
 <body>
   <aside>
     <div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div>
-    <nav><button class="active" id="navComposer">素材重组</button><button id="navViral">一键爆款</button><button id="navBenchmark">对标智能裂变</button><button id="navReview">内容预审修复 <i class="new-badge">新</i></button><button id="navVoice">智能口播</button><button id="navPackaging">包装操作台</button><button id="navHistory">历史任务 <i id="navHistoryCount">0</i></button></nav>
+    <nav><button class="active" id="navComposer">素材重组</button><button id="navViral">一键爆款</button><button id="navBenchmark">对标智能裂变</button><button id="navReview">内容预审修复</button><button id="navVoice">智能口播</button><button id="navPackaging">包装操作台</button><button id="navHistory">历史任务 <i id="navHistoryCount">0</i></button></nav>
     <div class="local">本地工作台<span id="sideNetworkUrl">正在获取本机地址…</span></div>
   </aside>
   <main>
@@ -331,7 +331,7 @@
   var main = document.querySelector('main');
   if (!main) return;
   var embedWrap = null;
-  var embedFrame = null;
+  var frames = {};
 
   function clearEmbedActive() {
     [navBench, navReview, navPackaging].forEach(function (b) {
@@ -339,18 +339,24 @@
     });
   }
 
-  function showEmbed(url, activeBtn) {
+  function showEmbed(key, url, activeBtn) {
     main.classList.add('sf-embed-active');
     if (!embedWrap) {
       embedWrap = document.createElement('div');
       embedWrap.id = 'sf-embed-wrap';
       embedWrap.style.cssText = 'width:100%;height:calc(100vh - 84px);border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;background:#fff;';
-      embedFrame = document.createElement('iframe');
-      embedFrame.style.cssText = 'width:100%;height:100%;border:none;';
-      embedWrap.appendChild(embedFrame);
       main.appendChild(embedWrap);
     }
-    if (embedFrame.src !== url) embedFrame.src = url;
+    if (!frames[key]) {
+      var f = document.createElement('iframe');
+      f.src = url;
+      f.style.cssText = 'width:100%;height:100%;border:none;display:none;';
+      embedWrap.appendChild(f);
+      frames[key] = f;
+    }
+    Object.keys(frames).forEach(function (k) {
+      frames[k].style.display = k === key ? 'block' : 'none';
+    });
     embedWrap.style.display = 'block';
     document.querySelectorAll('aside nav button').forEach(function (b) { b.classList.remove('active'); });
     if (activeBtn) activeBtn.classList.add('active');
@@ -366,21 +372,21 @@
     navBench.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      showEmbed('/benchmark/', navBench);
+      showEmbed('benchmark', '/benchmark/', navBench);
     }, true);
   }
   if (navReview) {
     navReview.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      showEmbed('/content-review-lite.html', navReview);
+      showEmbed('review', '/content-review-lite.html', navReview);
     }, true);
   }
   if (navPackaging) {
     navPackaging.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      showEmbed('/hongmai/', navPackaging);
+      showEmbed('packaging', '/hongmai/', navPackaging);
     }, true);
   }
   ['navComposer', 'navViral', 'navVoice', 'navHistory'].forEach(function (id) {

@@ -1,4 +1,5 @@
 (function () {
+  if (window.self !== window.top) return;
   const TOKEN_KEY = "ks_ops_token";
   document.documentElement.style.visibility = "hidden";
 

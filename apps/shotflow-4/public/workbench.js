@@ -20,10 +20,9 @@
     ui.enabled=true;
     document.body.classList.add('jingce');
     const header=document.querySelector('.production-header');
-    header.querySelector('div').innerHTML='<h1>镜策 <small></small></h1>';
-    header.querySelector('h1 small').textContent=data.version;
+    header.querySelector('div').innerHTML='<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">BENCHMARK FISSION · V3.0</div><h1 style="font-size:24px;font-weight:700;color:#0f172a;margin:0;letter-spacing:0;">对标智能裂变</h1>';
     header.querySelector('.status').before(Object.assign(document.createElement('div'),{id:'jcTabs',
-      innerHTML:'<button type="button" aria-current="page">生成视频</button><button id="jcVideos">我的成片</button><button id="jcMedia">素材库</button><details id="jcMore"><summary>更多</summary></details>'}));
+      innerHTML:'<button type="button" aria-current="page">生成视频</button><button id="jcVideos">我的成片</button><button id="jcMedia">素材库</button><details id="jcMore" hidden><summary>更多</summary></details>'}));
     $('jcMore').append(document.querySelector('aside nav'));
     $('jcVideos').onclick=()=>$('openLibrary').click();
     $('jcMedia').onclick=materials;

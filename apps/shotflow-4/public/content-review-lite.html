@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><script>document.documentElement.style.visibility='hidden';</script><style>header, .topbar, .studio-topbar, nav.topbar, .studio-nav, .lite-topbar, body > .topbar-wrap { display: none !important; }</style>
+<head><style>body.lite-review-page > aside { display: none !important; }</style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:3260/content-review-lite.html')</script>
@@ -20,6 +20,7 @@
     <div class="aside-note"><b>预审修复已可用</b><span>口播识别、卡审定位与文案修改均在本机完成。</span><small>不上传第三方 · 不修改原文件</small></div>
   </aside>
   <main>
+    <div style="margin:12px 0 12px 20px;"><div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">CONTENT REVIEW · V3.0</div><h1 style="font-size:24px;font-weight:700;color:#0f172a;margin:0;">内容预审修复</h1></div>
     <header class="lite-hero">
       <div><p class="eyebrow">LOCAL CONTENT REVIEW & REPAIR</p><h1>内容预审与修复</h1><p>自动识别视频口播、修改卡审点，并生成替换原声音和字幕的修复成片。</p></div>
       <div class="lite-head-actions"><a class="ghost" href="#sentenceRepair">进入逐句修复</a><button class="ghost" onclick="location.href='/content-review.html'">完整能力与运行状态</button><span><i></i>当前可使用</span></div>
@@ -82,19 +83,6 @@
 <section class="lite-card sentence-panel" id="comparePanel" hidden><h2>修改前后对比</h2><p id="listenExplanation"></p><label>修改时段 <select id="compareRange"></select></label> <button type="button" class="primary" id="comparePlay">播放修改前后</button><p role="status" id="compareLabel"></p><video id="compareVideo" playsinline style="display:block;max-height:450px;max-width:100%;margin:auto"></video></section><section class="lite-card sentence-panel"><h2>成片复检</h2><button id="recheckOutput" class="ghost" disabled>识别导出的 MP4 并核对</button><pre style="white-space:pre-wrap" id="recheckStatus" role="status"></pre></section></main>
   <div id="toast"></div>
   <script src="review-focus.js?v=1216focus3"></script><script src="review-check.js?v=1216focus3"></script><script src="desk.js?v=1216focus3"></script><script src="review-rules.js?v=1216focus3"></script><script src="review-timeline-ui.js?v=1216focus3"></script><script src="content-review-lite.js?v=1216focus3"></script>
-<script src="review-fit.js?v=1216focus3"></script><script src="quality.js?v=1216focus3"></script><script src="review-listen.js?v=1216focus3"></script><script src="review-infilm.js?v=1216focus3"></script><script src="review-actions.js?v=1216focus3"></script><script src="review-workflow.js?v=1216focus3"></script><script src="softmask-review.js?v=1216h"></script><script src="review-evidence.js?v=1216focus3"></script><script src="review-hints.js?v=1216focus3"></script><script src="review-hub.js?v=1216focus3"></script><script src="review-platform.js?v=1216focus3"></script><script src="qc-entry.js"></script><script src="review-feedback.js?v=1216focus3"></script><script src="review-recent.js?v=1216focus3"></script><script src="xt-repair.js?v=0.3.0"></script><script src="xt-board.js?v=0.3.0"></script><script>
-window.addEventListener('DOMContentLoaded', function () {
-  var brand = document.querySelector('.brand');
-  if (brand && brand.parentElement) {
-    var bar = brand.parentElement;
-    var hdr = document.createElement('div');
-    hdr.style.cssText = 'margin:12px 0 8px 20px;';
-    hdr.innerHTML = '<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">CONTENT REVIEW · V3.0</div><h1 style="font-size:24px;font-weight:700;color:#0f172a;margin:0;">内容预审修复</h1>';
-    bar.parentElement.insertBefore(hdr, bar);
-    bar.style.display = 'none';
-  }
-  document.documentElement.style.visibility = 'visible';
-});
-</script>
+<script src="review-fit.js?v=1216focus3"></script><script src="quality.js?v=1216focus3"></script><script src="review-listen.js?v=1216focus3"></script><script src="review-infilm.js?v=1216focus3"></script><script src="review-actions.js?v=1216focus3"></script><script src="review-workflow.js?v=1216focus3"></script><script src="softmask-review.js?v=1216h"></script><script src="review-evidence.js?v=1216focus3"></script><script src="review-hints.js?v=1216focus3"></script><script src="review-hub.js?v=1216focus3"></script><script src="review-platform.js?v=1216focus3"></script><script src="qc-entry.js"></script><script src="review-feedback.js?v=1216focus3"></script><script src="review-recent.js?v=1216focus3"></script><script src="xt-repair.js?v=0.3.0"></script><script src="xt-board.js?v=0.3.0"></script>
 </body>
 </html>
