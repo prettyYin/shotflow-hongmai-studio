@@ -39,8 +39,13 @@
         "http://127.0.0.1:3260/content-review-lite.html",
         "http://127.0.0.1:3260/content-review-lite.html?*",
         "http://127.0.0.1:3263/content-review-lite.html",
-        "http://127.0.0.1:3263/content-review-lite.html?*"
+        "http://127.0.0.1:3263/content-review-lite.html?*",
+        "http://127.0.0.1:3250/content-review-lite.html",
+        "http://127.0.0.1:3250/content-review-lite.html?*",
+        "https://shotflow.chandleryin.cn/content-review-lite.html",
+        "https://shotflow.chandleryin.cn/content-review-lite.html?*"
       ],
+      "all_frames": true,
       "js": [
         "bridge.js"
       ],

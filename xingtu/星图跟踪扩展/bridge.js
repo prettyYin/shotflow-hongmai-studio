@@ -1,6 +1,8 @@
 'use strict';
 (()=>{
- const allowed=()=>window.top===window&&['http://127.0.0.1:3260','http://127.0.0.1:3263'].includes(location.origin)&&
+ const allowedOrigins=['http://127.0.0.1:3260','http://127.0.0.1:3263','http://127.0.0.1:3250','https://shotflow.chandleryin.cn'];
+ const sameTop=()=>{try{return window.top===window||window.top.location.origin===location.origin}catch{return false}};
+ const allowed=()=>sameTop()&&allowedOrigins.includes(location.origin)&&
   location.pathname==='/content-review-lite.html'&&!location.username&&!location.password;
  if(!allowed())return;
  let queued=false;
