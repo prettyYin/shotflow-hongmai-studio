@@ -3085,6 +3085,22 @@ const reviewLocalApi = require('./review-local-api')({python:OCR_PYTHON,root:ROO
 ensureData().then(() => http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://127.0.0.1:${PORT}`); const p = url.pathname;
+    if (p.startsWith('/api/v1/') || p === '/hongmai' || p.startsWith('/hongmai/') || p.startsWith('/assets/')) {
+      const targetPath = p.startsWith('/hongmai') ? (p.slice(8) || '/') + url.search : url.pathname + url.search;
+      const proxyReq = http.request({
+        hostname: '127.0.0.1',
+        port: 8000,
+        path: targetPath,
+        method: req.method,
+        headers: { ...req.headers, host: '127.0.0.1:8000' }
+      }, (proxyRes) => {
+        res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+        proxyRes.pipe(res);
+      });
+      proxyReq.on('error', () => { if (!res.headersSent) json(res, 502, { error: 'HongMai Studio 后端未启动' }); });
+      req.pipe(proxyReq);
+      return;
+    }
     if(unified&&p==='/api/studio/version'&&req.method==='GET')return json(res,200,{version:appVersion});
     if(unified&&p==='/api/studio/references'){
       const w=state.workspaceId||'default';
