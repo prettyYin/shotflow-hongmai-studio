@@ -1,0 +1,14 @@
+#phIntake {margin:12px 0 8px;padding:12px 14px;border:1px solid #eadfe3;border-radius:12px;background:#fffafa;font-size:13px;line-height:1.6}
+#phIntake summary {color:#87254c;cursor:pointer;font-weight:650}
+#phIntake label {display:flex;gap:7px;align-items:center;margin-top:7px;font-weight:600}
+#phIntake input {width:16px;height:16px;margin:0;accent-color:#ad3763}
+#phIntake small {display:block;color:#706873;font-size:12px;line-height:1.5}
+#phSlots>div {display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #f3e7ed;padding:4px 0}
+#phSlots {margin:6px 0}
+#phSlots .low b {color:#8e5216}
+#phSlots .full b {color:#207458}
+#phProgress {color:#725063;overflow-wrap:anywhere}
+#phIntake .ph-row {display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#phIntake .ph-row button {font-size:13px;padding:6px 12px}
+
+.ph-search-status{grid-column:1/-1;line-height:1.7;font-size:13px;font-weight:400;color:#63585e;overflow-wrap:anywhere;padding-top:5px}.ph-search-status b{color:#9d4060}

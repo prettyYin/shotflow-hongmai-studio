@@ -1,0 +1,4 @@
+ShotFlow Windows Complete 4.2.0
+Build date: 2026-12-08
+Target: Windows 10/11 x64
+Services: 127.0.0.1:3250 and 127.0.0.1:3260

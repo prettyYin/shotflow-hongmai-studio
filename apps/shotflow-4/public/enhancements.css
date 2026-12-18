@@ -1,0 +1,2 @@
+.check{display:flex;align-items:flex-start;gap:8px;border:1px solid #d9e7e1;background:#f4faf7;border-radius:10px;padding:10px 11px;font-size:12px;line-height:1.45}.check input{margin-top:2px;accent-color:var(--green)}
+.shot-choice small{display:flex;align-items:center;gap:7px}.shot-choice input{width:64px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:10px}

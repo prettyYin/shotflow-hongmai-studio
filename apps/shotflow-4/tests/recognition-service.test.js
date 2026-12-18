@@ -1,0 +1,26 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+test('确认稿隔离产品、保留全部原条目，并只允许明确补入的OCR条目',async()=>{
+  const dataRoot=await fs.mkdtemp(path.join(os.tmpdir(),'shotflow-library-validation-'));
+  const unit={id:'u1',text:'一盒面膜',start:0,end:2,confirmed:true};
+  const report={id:'r1',duration:4,sourceFingerprint:'test-fingerprint',units:[unit],unmatchedSubtitles:[{id:'cue2',text:'欢迎体验',start:2,end:4}],name:'测试视频',sourceSegments:[unit]};
+  const state={recognitionReports:{productA:report}};
+  const service=require('../recognition-service')({dataRoot,python:'/not-installed',workerPath:'/not-used',getState:()=>state,saveState:async()=>{}});
+  await service.saveSettings('productA',{glossary:'软魔=软膜'});
+  await service.saveSettings('productA',{region:{x:.1,y:.8,width:.8,height:.1}});
+  assert.equal(service.settings('productA').glossary,'软魔=软膜','拖动选区不能清空已有产品词库');
+  assert.equal(service.settings('productA').region.y,.8);
+  assert.equal(service.settings('productB').region.y,.7);
+  const body={reportId:'r1',reviewed:true,units:[unit]};
+  await assert.rejects(service.saveConfirmed('productB',body),/变化/);
+  await assert.rejects(service.saveConfirmed('productA',{...body,reviewed:false}),/核对/);
+  await assert.rejects(service.saveConfirmed('productA',{...body,units:[{...unit,end:5}]}),/时间/);
+  await assert.rejects(service.saveConfirmed('productA',{...body,units:[{...unit,confirmed:false}]}),/确认/);
+  await assert.rejects(service.saveConfirmed('productA',{...body,units:[{...unit,id:'unknown'}]}),/确认/);
+  await assert.rejects(service.saveConfirmed('productA',{...body,units:[unit,unit]}),/确认/);
+  await assert.rejects(service.saveConfirmed('productA',{...body,units:[{...unit,id:'ocr-only-cue2'}]}),/遗漏/);
+  await service.saveConfirmed('productA',{...body,units:[unit,{id:'ocr-only-cue2',text:'欢迎体验',start:2,end:4,confirmed:true}]});
+  assert.equal(service.settings('productA').scripts.length,1);
+  assert.equal(service.settings('productB').scripts.length,0);
+  const saved=JSON.parse(await fs.readFile(path.join(dataRoot,'recognition-library/productA/test-fingerprint.json'),'utf8'));
+  assert.equal(saved.units.length,2);assert.ok(saved.units.every(u=>u.confirmed&&!u.needsReview));
+});

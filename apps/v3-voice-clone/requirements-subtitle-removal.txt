@@ -1,0 +1,7 @@
+# ShotFlow RapidOCR + STTN temporal subtitle removal
+# Python 3.9; compatible with macOS arm64 and Windows x64 CPU.
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+onnxruntime==1.19.2
+rapidocr-onnxruntime==1.4.4
+torch==2.2.2

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>镜策 ShotFlow</title>
+  <script>
+    if (location.protocol === 'file:') {
+      location.replace('http://127.0.0.1:3250');
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=5.4.0-fast-subtitle">
+  <link rel="stylesheet" href="./voice-output.css?v=5.3.0-performance">
+  <link rel="stylesheet" href="./voice-studio-3.css?v=3.5.4-smart-copy-layout">
+  <link rel="stylesheet" href="./workspace-ux.css?v=4.4.0-product-drawer">
+  <link rel="stylesheet" href="./pink-dashboard.css?v=5.1.0-product-context">
+  <link rel="stylesheet" href="./compact-ui.css?v=5.2.0-all-sections">
+</head>
+<body>
+  <aside>
+    <div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div>
+    <nav><button class="active" id="navComposer">素材重组</button><button id="navBenchmark">对标智能裂变</button><button id="navReview">内容预审修复 <i class="new-badge">新</i></button><button id="navVoice">智能口播</button><button id="navHistory">历史任务 <i id="navHistoryCount">0</i></button></nav>
+    <div class="local">本地工作台<span id="sideNetworkUrl">正在获取本机地址…</span></div>
+  </aside>
+  <main>
+    <div class="app-topbar">
+      <div class="topbar-navigation" aria-label="工作台快捷导航">
+        <button class="active" id="topNavComposer" onclick="document.getElementById('navComposer').click()"><span>▣</span>内容工作台</button>
+        <button id="topNavBenchmark"><span>◈</span>对标裂变</button>
+        <button id="topNavReview"><span>✓</span>预审修复</button>
+        <button id="topNavVoice" onclick="document.getElementById('navVoice').click()"><span>◉</span>智能口播</button>
+      </div>
+      <div class="topbar-workspace-context" aria-label="当前产品工作区">
+        <span>当前产品</span>
+        <select id="workspaceSelect" title="切换后，所有模块只读取该产品数据"><option value="default">默认产品</option></select>
+        <button id="createWorkspace" type="button" title="新建独立产品工作区">＋ 新建</button>
+        <button id="workspacePanelToggle" type="button" aria-expanded="false">设置 <span>▾</span></button>
+      </div>
+      <div class="topbar-account"><span class="runtime-dot"></span><b>本地运行</b><button onclick="document.getElementById('openOutputLocation').click()">成片文件夹</button><i>镜</i></div>
+    </div>
+    <div class="mobile-brand"><span>镜</span><b>镜策 ShotFlow</b></div>
+    <div class="mobile-tabs"><button class="active" id="mobileComposer">成片工作台</button><button id="mobileBenchmark">对标裂变</button><button id="mobileReview">预审修复</button><button id="mobileVoice">智能口播</button><button id="mobileHistory">历史任务</button></div>
+    <section class="workspace-console workspace-console-drawer hidden" id="workspaceConsole">
+      <div class="workspace-console-main">
+        <div class="workspace-output"><small>成片保存到</small><b id="outputLocationPath">正在读取…</b><span id="outputLocationNote">只影响之后生成的成片，原有文件不会移动或删除。</span></div>
+        <div class="workspace-actions"><button class="primary-location" id="chooseOutputLocation">更换位置</button><button id="openOutputLocation">打开文件夹</button></div>
+      </div>
+      <section id="taskQueuePanel" class="task-queue-panel"><div><b>任务状态</b><span id="taskQueueSummary">当前没有运行或排队任务</span></div><div id="taskQueueList"></div></section>
+      <details class="workspace-advanced"><summary>更多设置</summary><div class="advanced-content"><div class="network-bar"><div><b>本机访问地址</b><span id="networkUrl">正在获取…</span></div><div class="network-actions"><button id="copyNetworkUrl">复制地址</button><button id="importV1">导入旧版素材</button></div></div><div class="output-location-actions"><button id="manualOutputLocation">手动填写保存路径</button><button id="resetOutputLocation">恢复默认位置</button></div></div></details>
+    </section>
+    <div id="composerView">
+    <header class="composer-header">
+      <div><p class="eyebrow">批量成片</p><h1>先选素材，再批量生成</h1><p>每个产品独立管理素材和任务，确认组合后加入队列即可。</p></div>
+      <div class="header-badges"><button class="demo-launch" id="openUpdateDemo">新手演示</button><span id="ffmpegBadge">渲染引擎已连接</span></div>
+    </header>
+
+    <section class="workflow-summary"><div class="steps">
+      <div class="step active"><b>1</b><span>整理素材<small>按文件夹分组</small></span></div>
+      <div class="line"></div><div class="step"><b>2</b><span>设置规则<small>数量与画幅</small></span></div>
+      <div class="line"></div><div class="step"><b>3</b><span>批量导出<small>自动渲染</small></span></div>
+    </div>
+
+    <div class="overview">
+      <div><span class="overview-icon green">▦</span><p>素材分组<b id="groupStat">4</b><small>按顺序参与拼接</small></p></div>
+      <div><span class="overview-icon gold">▶</span><p>已选素材<b id="clipStat">0/0</b><small>当前已选 / 库存总数</small></p></div>
+      <div><span class="overview-icon blue">⌁</span><p>理论组合<b id="comboStat">0</b><small>由当前素材计算</small></p></div>
+    </div></section>
+
+    <div class="grid">
+      <section class="card library-card">
+        <div class="card-title library-card-heading">
+          <div class="title-with-index"><span>01</span><div><h2>当前产品素材库</h2><p>仅管理当前产品工作区的素材，不会与其他产品混用</p></div></div>
+        </div>
+        <div class="library-toolbar" aria-label="素材库操作">
+          <div class="library-action-group library-action-primary">
+            <span class="library-action-label">添加素材</span>
+            <div class="library-action-buttons">
+              <button class="upload-entry" id="quickUploadNormal"><b>＋</b> 上传素材</button>
+              <button class="secondary" id="openLibrary"><b>▣</b> 打开素材文件夹</button>
+            </div>
+          </div>
+          <div class="library-action-group library-action-manage">
+            <span class="library-action-label">素材库管理</span>
+            <div class="library-action-buttons">
+              <button class="secondary" id="createNormalGroup"><b>＋</b> 新增模块</button>
+              <button class="secondary fine-only" id="selectAllNormal">全部选择</button>
+              <button class="danger-ghost fine-only" id="deleteSelectedNormal">删除已选</button>
+              <button class="cache-action" id="optimizeLibrary">优化缓存</button>
+            </div>
+          </div>
+          <div class="library-action-group library-action-reset">
+            <span class="library-action-label">重新开始</span>
+            <button class="reset-library" id="resetLibrary" title="把当前素材移到备份并恢复空白模块">重置素材库</button>
+          </div>
+        </div>
+        <div id="cacheProgress" class="cache-progress hidden"><span id="cacheProgressText">准备优化素材…</span><b id="cacheProgressPercent">0%</b><i><em id="cacheProgressBar"></em></i><button id="clearCache">清理当前产品缓存</button></div>
+        <div class="mode-panel"><div><b>素材调用方式</b><small>文件夹模式会自动使用已启用分类中的全部视频</small></div><div class="mode-switch"><button class="active" id="normalModeFolder">文件夹自动调用</button><button id="normalModeFine">精细选择</button></div></div>
+        <div class="reorder-hint"><b>自由编排顺序</b><span>拖动模块左侧手柄调整拼接顺序；也可以使用上移、下移。</span></div>
+        <div id="groups" class="groups"><div class="empty">正在读取素材库…</div></div>
+        <div class="tip"><b>最省事的用法</b><span>打开本地素材文件夹，把几百个视频直接复制到对应分类；返回网页时会自动刷新。文件一直保存在这台电脑，不需要重复上传。</span></div>
+      </section>
+
+      <section class="card settings-card">
+        <div class="card-title"><div class="title-with-index"><span>02</span><div><h2>生成规则</h2><p>设置成片数量与输出规格</p></div></div></div>
+        <div class="form-block"><label>生成数量 <em>条</em><input id="count" type="number" min="1" max="200" value="3"><small>单次最多生成 200 条</small></label></div>
+        <div class="form-block"><label>成片画幅<select id="size"><option value="1080x1920">竖屏 9:16 · 1080×1920</option><option value="1920x1080">横屏 16:9 · 1920×1080</option><option value="1080x1080">方形 1:1 · 1080×1080</option></select></label></div>
+        <div class="form-block"><label>视频帧率<select id="fps"><option>30</option><option>25</option><option>24</option><option>60</option></select></label></div>
+        <details class="advanced-rule-group"><summary>转场与运行性能</summary><div class="advanced-rule-content">
+        <div class="form-block transition-settings"><label>片段转场<select id="transition"><option value="none">无转场 · 最快</option><option value="fade">交叉溶解 · 推荐</option><option value="fadeblack">淡入黑场</option><option value="wipeleft">向左擦除</option><option value="slideleft">向左滑动</option></select><small>开启转场需要重新编码，渲染会比无转场慢。</small></label><label>转场时长<select id="transitionDuration"><option value="0.35">0.35秒 · 干脆</option><option value="0.5" selected>0.5秒 · 自然</option><option value="0.8">0.8秒 · 柔和</option></select></label></div>
+        <div class="form-block"><label>运行性能<select id="resourceMode"><option value="balanced" selected>均衡 · 默认推荐</option><option value="fast">极速 · 高性能电脑</option><option value="low">低占用 · 速度较慢</option></select><small>相同规格素材会自动无损直拼；需要统一画幅时才重新编码。</small></label></div>
+        </div></details>
+        <div class="form-block"><label>差异化强度<select id="differenceLevel"><option value="balanced">均衡 · 推荐</option><option value="basic">基础 · 速度优先</option><option value="high">高差异 · 严格避重</option></select><small>与历史成片和本批组合自动比较</small></label></div>
+        <div class="form-block"><label>单个素材最多使用次数 <em>0为不限</em><input id="maxUsagePerClip" type="number" min="0" max="200" value="0"></label></div>
+        <details class="advanced-rule-group"><summary>编排与文件命名</summary><div class="advanced-rule-content"><div class="form-block"><label>模块顺序<select id="groupOrderMode"><option value="fixed">按当前拖动顺序拼接</option><option value="random">每条成片随机模块顺序</option></select><small>随机顺序会明显增加组合量；如果片头、结尾必须固定，建议使用当前顺序。</small></label></div>
+        <div class="naming-block">
+          <b>成片文件命名</b>
+          <label>个人标识<input id="normalOwner" maxlength="40" placeholder="例如：许"></label>
+          <label>产品名称<input id="normalProduct" maxlength="40" placeholder="例如：小蛮腰"></label>
+          <small id="normalNamePreview">示例：11.20-许-小蛮腰-裂变-001.mp4</small>
+        </div></div></details>
+        <div id="preflightResult" class="preflight-result">生成前将自动检查素材、引擎和磁盘空间</div>
+        <p class="rule-note"><span>✓</span> 每个有效分组随机选择 1 条素材</p>
+        <button class="preview" id="preview">预览组合方案</button>
+        <button class="primary" id="render"><span>▶</span> 加入任务队列</button>
+      </section>
+    </div>
+
+    <section class="card plan-card">
+      <div class="card-title"><div class="title-with-index"><span>03</span><div><h2>组合与任务</h2><p id="planSummary">生成前先预览素材组合</p></div></div><button class="secondary" id="openOutput">查看成片</button></div>
+      <div id="plan"><div class="empty">尚未生成组合方案</div></div>
+      <div id="progress" class="progress hidden"><div><span id="progressText">准备中…</span><b id="progressPercent">0%</b></div><div class="track"><i id="progressBar"></i></div><small id="currentTask"></small><div class="queue-actions"><button id="pauseNormal">立即暂停</button><button id="resumeNormal" class="hidden">继续生成</button><button id="stopNormal" class="stop-task">终止并重新调整</button><button id="retryNormal" class="hidden">重试失败项</button></div><small class="pause-note">暂停后可以继续；要修改差异化、素材次数或组合，请先“终止并重新调整”，已完成成片会保留。</small></div>
+    </section>
+    </div>
+
+    <div id="viralView" class="hidden">
+      <header>
+        <div><p class="eyebrow">ONE-CLICK VIRAL · V3.0</p><h1>一键爆款重组</h1><p>上传一个新开头，自动衔接当前产品工作区并批量生成。</p></div>
+        <div class="header-badges"><span class="safe-badge">● 独立素材库</span><span class="viral-badge">智能避重</span></div>
+      </header>
+
+      <section class="library-switcher">
+        <div><span>当前产品素材库</span><select id="viralLibrarySelect"><option value="default">默认素材库</option></select></div>
+        <button class="secondary" id="createViralLibrary"><b>＋</b> 新建产品库</button>
+        <button class="upload-entry" id="quickUploadViralHook"><b>＋</b> 上传新爆款开头</button>
+        <p>生成时只调用当前产品库，避免不同产品的素材混用。</p>
+      </section>
+
+      <section class="viral-hero">
+        <div><span>爆款素材</span><b id="viralClipStat">0</b><small>已储备的视频片段</small></div>
+        <div><span>已选素材</span><b id="selectedClipStat">0</b><small>参与本轮随机组合</small></div>
+        <div><span>可生成组合</span><b id="viralComboStat">0</b><small>当前选择的理论组合</small></div>
+        <button id="openViralLibrary"><b>▣</b> 打开产品素材文件夹<small>直接复制几百个素材后刷新</small></button>
+      </section>
+
+      <div class="viral-layout">
+        <section class="card viral-library-card">
+          <div class="card-title"><div class="title-with-index"><span>01</span><div><h2>本地产品素材库</h2><p>按文件夹整组调用，也可切换为逐条选择</p></div></div><div class="actions"><button class="secondary fine-only viral-fine-only" id="selectAllViral">全部选择</button><button class="danger-ghost fine-only viral-fine-only" id="deleteSelectedViral">删除已选</button><button class="icon" id="refreshViral" title="刷新爆款素材库">↻</button></div></div>
+          <div class="mode-panel"><div><b>素材调用方式</b><small>默认使用当前产品库中已启用文件夹的全部视频</small></div><div class="mode-switch"><button class="active" id="viralModeFolder">文件夹自动调用</button><button id="viralModeFine">精细选择</button></div></div>
+          <div id="viralGroups" class="viral-groups"><div class="empty">正在读取爆款素材库…</div></div>
+          <div class="tip"><b>储备方法</b><span>把新爆款开头放入“01_爆款开头”；文件名建议包含主题或数据，例如“痛点开头_完播42.mp4”。</span></div>
+        </section>
+
+        <section class="card settings-card viral-settings">
+          <div class="card-title"><div class="title-with-index"><span>02</span><div><h2>批量生成</h2><p>用已选素材随机重组</p></div></div></div>
+          <div class="form-block"><label>生成数量 <em>条</em><input id="viralCount" type="number" min="1" max="200" value="10"><small>单次最多生成 200 条</small></label></div>
+          <div class="form-block"><label>成片画幅<select id="viralSize"><option value="1080x1920">竖屏 9:16 · 1080×1920</option><option value="1920x1080">横屏 16:9 · 1920×1080</option><option value="1080x1080">方形 1:1 · 1080×1080</option></select></label></div>
+          <div class="form-block"><label>视频帧率<select id="viralFps"><option>30</option><option>25</option><option>24</option><option>60</option></select></label></div>
+          <details class="advanced-rule-group"><summary>转场与运行性能</summary><div class="advanced-rule-content"><div class="form-block transition-settings"><label>片段转场<select id="viralTransition"><option value="none">无转场 · 最快</option><option value="fade">交叉溶解 · 推荐</option><option value="fadeblack">淡入黑场</option><option value="wipeleft">向左擦除</option><option value="slideleft">向左滑动</option></select><small>开启转场需要重新编码，渲染会比无转场慢。</small></label><label>转场时长<select id="viralTransitionDuration"><option value="0.35">0.35秒 · 干脆</option><option value="0.5" selected>0.5秒 · 自然</option><option value="0.8">0.8秒 · 柔和</option></select></label></div>
+          <div class="form-block"><label>运行性能<select id="viralResourceMode"><option value="balanced" selected>均衡 · 默认推荐</option><option value="fast">极速 · 高性能电脑</option><option value="low">低占用 · 速度较慢</option></select><small>相同规格素材会自动无损直拼；需要统一画幅时才重新编码。</small></label></div></div></details>
+          <div class="form-block"><label>差异化强度<select id="viralDifferenceLevel"><option value="balanced">均衡 · 推荐</option><option value="basic">基础 · 速度优先</option><option value="high">高差异 · 严格避重</option></select></label></div>
+          <div class="form-block"><label>单个素材最多使用次数 <em>0为不限</em><input id="viralMaxUsagePerClip" type="number" min="0" max="200" value="0"></label></div>
+          <details class="advanced-rule-group"><summary>成片文件命名</summary><div class="advanced-rule-content"><div class="naming-block">
+            <b>成片文件命名</b>
+            <label>个人标识<input id="viralOwner" maxlength="40" placeholder="例如：许"></label>
+            <label>产品名称<input id="viralProduct" maxlength="40" placeholder="例如：小蛮腰"></label>
+            <small id="viralNamePreview">示例：11.20-许-小蛮腰-裂变-001.mp4</small>
+          </div></div></details>
+          <div id="viralPreflightResult" class="preflight-result">生成前将自动检查素材、引擎和磁盘空间</div>
+          <p class="rule-note"><span>✓</span> 优先生成不重复的素材组合</p>
+          <button class="preview" id="previewViral">预览爆款组合</button>
+          <button class="primary viral-primary" id="renderViral"><span>▶</span> 一键生成爆款组合</button>
+        </section>
+      </div>
+
+      <section class="card plan-card">
+        <div class="card-title"><div class="title-with-index"><span>03</span><div><h2>爆款组合方案</h2><p id="viralPlanSummary">勾选素材后预览组合</p></div></div><button class="secondary" id="openViralOutput">查看成片</button></div>
+        <div id="viralPlan"><div class="empty">尚未生成组合方案</div></div>
+        <div id="viralProgress" class="progress hidden"><div><span id="viralProgressText">准备中…</span><b id="viralProgressPercent">0%</b></div><div class="track"><i id="viralProgressBar"></i></div><small id="viralCurrentTask"></small><div class="queue-actions"><button id="pauseViral">立即暂停</button><button id="resumeViral" class="hidden">继续生成</button><button id="stopViral" class="stop-task">终止并重新调整</button><button id="retryViral" class="hidden">重试失败项</button></div><small class="pause-note">暂停后可以继续；要修改差异化、素材次数或组合，请先“终止并重新调整”，已完成成片会保留。</small></div>
+      </section>
+    </div>
+    <div id="voiceView" class="hidden">
+      <header class="voice-header"><div><p class="eyebrow">VOICE CLONE STUDIO · V3.4</p><h1>原声克隆与逐幕字幕工作室</h1><p>按原片时间逐幕改文案，克隆音色，自由定位字幕并生成可直接发布的 MP4。</p></div><span id="voiceEngineBadge" class="voice-engine-badge">正在检测本地引擎…</span></header>
+      <section class="voice-notice"><b>本地生产模式</b><span id="voiceCapabilityNote">正在检查识别、克隆和成片能力。</span><small>原素材永不覆盖；默认克隆原声并完全替换旧音轨，不会把两段声音叠在一起。</small></section>
+      <section class="voice-flow"><div><b>1</b><span>确认原片<small>预览与识别</small></span></div><div><b>2</b><span>修改文案<small>口播与字幕</small></span></div><div><b>3</b><span>调整声音和遮盖<small>生成前可视化</small></span></div><div><b>4</b><span>生成成片<small>直接预览下载</small></span></div></section>
+      <div class="voice-grid">
+        <section class="card voice-source-card">
+          <div class="card-title"><div class="title-with-index"><span>01</span><div><h2>选择口播素材</h2><p>读取当前产品工作区</p></div></div><button class="secondary" id="refreshVoiceMaterials">刷新素材</button></div>
+          <label class="voice-field">视频素材<select id="voiceMaterialSelect"><option value="">请先在当前产品放入视频</option></select></label>
+          <div class="voice-material-summary" id="voiceMaterialSummary">选择后可识别口播或直接粘贴文案。</div>
+          <div id="voiceSourcePreviewWrap" class="voice-source-preview hidden"><div class="voice-source-stage"><video id="voiceSourcePreview" controls preload="metadata" playsinline></video><div id="voiceCoverPreview" class="voice-cover-preview hidden"><span>原字幕遮盖区</span><button id="disableVoiceCover" type="button">× 关闭遮盖</button></div><div id="voiceSubtitlePreview" class="voice-subtitle-preview">新字幕显示位置</div></div><div id="voiceSourceWarning">请确认这就是要修改的原视频，再进行口播识别和成片。</div></div>
+          <div class="voice-source-actions"><button class="voice-primary" id="recognizeVoice">识别素材口播（逐句）</button><button class="voice-secondary" id="importVoiceText">导入 TXT / SRT</button></div>
+          <label class="voice-field voice-glossary-field">当前产品识别词库<input id="voiceRecognitionGlossary" value="造物者、胶原软膜、山茶软膜、紧致淡纹、抗皱、保湿、提亮、焕白精华、黄金多肽矩阵" placeholder="填写品牌名、产品名和容易识别错的词，用顿号分隔"></label>
+          <label class="voice-field voice-glossary-field">自动纠错映射<input id="voiceRecognitionCorrections" value="随便服=随便敷，地州复=一周敷，淡文=淡纹，断牙式=断崖式，交源软模=胶原软膜，软模=软膜，体量=提亮，残丝=蚕丝，多太举振=多肽矩阵" placeholder="错误词=正确词，用逗号分隔"></label>
+          <small class="voice-help">词库会按当前产品自动保存；识别时用于纠正常见同音字和专有名词。</small>
+          <input id="voiceTextFile" class="hidden" type="file" accept=".txt,.srt,text/plain,application/x-subrip">
+          <small class="voice-help">没有安装 Whisper 也可以直接粘贴文案，或导入 TXT / SRT 文件，不再使用演示文案。</small>
+          <div class="voice-scene-head"><div><b>原片逐幕识别</b><small>保留每句话的起止时间，不再揉成一段</small></div><button id="rebuildVoiceScenes" type="button">按当前文案重新分幕</button></div>
+          <div id="voiceSegments" class="voice-segments"><div class="empty">尚未识别口播</div></div>
+        </section>
+
+        <section class="card voice-copy-card">
+          <div class="card-title"><div class="title-with-index"><span>02</span><div><h2>修改口播与文案</h2><p>可以手动编辑，也可生成基础变体</p></div></div></div>
+          <label class="voice-field">新口播文案<textarea id="voiceTranscript" rows="12" placeholder="识别结果会出现在这里；也可以直接粘贴你的新文案。"></textarea></label>
+          <div class="voice-polish-bar"><div><b>智能整理文案</b><small>纠正常见产品词和同音字，并按语义与时间重新断句</small></div><button id="polishVoiceText" type="button">自动纠错并重新断句</button></div>
+          <div class="voice-text-stats" id="voiceTextStats"><span>0 字</span><span>预计口播 0 秒</span></div>
+          <div class="voice-subtitle-editor">
+            <div><b>成片字幕文案</b><label><input id="syncVoiceSubtitle" type="checkbox" checked> 跟随口播自动同步</label></div>
+            <textarea id="voiceSubtitleText" rows="6" placeholder="这里的内容会生成新字幕；关闭自动同步后可以单独精简字幕。"></textarea>
+            <button id="copyVoiceToSubtitle">重新从口播同步</button>
+          </div>
+          <div class="voice-rewrite-row"><select id="voiceRewriteStyle"><option value="hook">强化开头</option><option value="concise">精简表达</option><option value="natural">更口语化</option></select><button id="rewriteVoice">按逐幕模板生成3个版本</button></div>
+          <div id="voiceVariants" class="voice-variants"><div class="empty">改写版本会在这里显示</div></div>
+        </section>
+
+        <section class="card voice-render-card">
+          <div class="card-title"><div class="title-with-index"><span>03</span><div><h2>声音、字幕与成片</h2><p>选择声音方案，可视化定位字幕，确认后一次生成</p></div></div></div>
+          <div class="voice-production-grid">
+            <div class="voice-production-panel">
+              <h3>声音方案</h3>
+              <label class="voice-field">声音方式<select id="voiceAudioMode"><option value="clone" selected>克隆原声 · 完全替换旧声音</option><option value="keep">保留原声 · 只修改字幕</option><option value="system">系统配音 · 备用方案</option></select></label>
+              <div id="voiceCloneSettings" class="voice-clone-settings hidden">
+                <label class="voice-field">原声参考文字<textarea id="voiceReferenceText" rows="3" placeholder="识别后会自动填入前 8 秒口播文字；必须与参考声音一致。"></textarea></label>
+                <div class="voice-inline-fields"><label>参考开始秒<input id="voiceReferenceStart" type="number" min="0" step="0.5" value="0"></label><label>参考时长<select id="voiceReferenceDuration"><option value="6">6 秒</option><option value="8" selected>8 秒</option><option value="10">10 秒</option><option value="12">12 秒</option></select></label></div>
+                <label class="voice-consent"><input id="voiceCloneConsent" type="checkbox"><span>我确认有权使用该声音进行本地克隆</span></label>
+                <small id="voiceCloneNote">首次使用会下载约 0.6B 本地模型，之后无需重复下载。</small>
+              </div>
+              <label id="voiceOriginalVolumeField" class="voice-field hidden">原声音量<select id="voiceOriginalVolume"><option value="0.1">10% · 很轻</option><option value="0.18" selected>18% · 推荐</option><option value="0.28">28% · 较明显</option></select></label>
+              <label id="voiceSpeedField" class="voice-field">口播速度<select id="voiceSpeed"><option value="0.85">0.85倍 · 偏慢</option><option value="1" selected>1.0倍 · 正常</option><option value="1.12">1.12倍 · 偏快</option><option value="1.25">1.25倍 · 快</option></select></label>
+              <button class="voice-secondary voice-preview-button" id="previewVoiceAudio">先试听新口播</button>
+              <audio id="voiceAudioPreview" class="voice-audio-preview hidden" controls preload="metadata"></audio>
+            </div>
+            <div class="voice-production-panel">
+              <h3>原字幕处理</h3>
+              <label class="voice-check voice-cover-switch"><input id="voiceOriginalCoverEnabled" type="checkbox" checked><span><b>启用原字幕处理</b><small>可选择画面修复消除或色块遮盖；关闭后完全保留原画面</small></span></label>
+              <label class="voice-field">处理方式<select id="voiceOriginalSubtitleMode"><option value="remove" selected>字幕识别消除</option><option value="custom">色块遮盖 · 自由设置</option><option value="middle">色块遮盖 · 中下方</option><option value="bottom">色块遮盖 · 底部</option></select></label>
+              <div id="voiceCoverControls" class="voice-cover-controls hidden">
+                <label>纵向位置 <b id="voiceCoverYValue">55%</b><input id="voiceCoverY" type="range" min="5" max="90" value="55"></label>
+                <label>检测高度 <b id="voiceCoverHeightValue">35%</b><input id="voiceCoverHeight" type="range" min="4" max="60" value="35"></label>
+                <label>检测宽度 <b id="voiceCoverWidthValue">92%</b><input id="voiceCoverWidth" type="range" min="30" max="100" value="92"></label>
+                <label>遮盖颜色 <input id="voiceCoverColor" type="color" value="#000000"></label>
+                <label>透明度 <b id="voiceCoverOpacityValue">72%</b><input id="voiceCoverOpacity" type="range" min="0" max="100" value="72"></label>
+              </div>
+              <div id="voiceRemoveControls" class="voice-remove-controls">
+                <label class="voice-field">消除引擎<select id="voiceSubtitleRemoveEngine"><option value="fast" selected>极速精准 · 推荐（不卡顿）</option><option value="sttn">STTN 精细时序 · 高配电脑</option></select></label>
+                <label class="voice-field">消除强度<select id="voiceSubtitleRemoveStrength"><option value="soft">轻度 · 背景较简单</option><option value="balanced" selected>标准 · 推荐</option><option value="strong">强力 · 字体描边较粗</option></select></label>
+                <button class="voice-secondary" id="previewVoiceRemoval" type="button">生成 1 秒消除预览</button>
+                <video id="voiceRemovalPreview" class="voice-removal-preview hidden" controls playsinline preload="metadata"></video>
+                <small>默认只识别并消除字形，不再整块涂抹；8 GB 电脑请使用“极速精准”。先看 1 秒预览再生成。</small>
+              </div>
+              <label class="voice-field">新字幕位置<select id="voiceSubtitlePosition"><option value="custom" selected>自由拖动 · 推荐</option><option value="bottom">画面底部</option><option value="middle">遮盖区中央</option><option value="top">画面顶部</option></select></label>
+              <div class="voice-subtitle-position-controls">
+                <label>横向位置 <b id="voiceSubtitleXValue">50%</b><input id="voiceSubtitleX" type="range" min="8" max="92" value="50"></label>
+                <label>纵向位置 <b id="voiceSubtitleYValue">66%</b><input id="voiceSubtitleY" type="range" min="8" max="92" value="66"></label>
+              </div>
+              <div class="voice-style-grid">
+                <label>字幕字体<input id="voiceSubtitleFont" list="voiceFontChoices" value="PingFang SC" placeholder="输入原片同款字体名称"><datalist id="voiceFontChoices"><option value="PingFang SC">苹方</option><option value="Microsoft YaHei">微软雅黑</option><option value="SimHei">黑体</option><option value="Source Han Sans CN">思源黑体</option><option value="Arial">Arial</option></datalist></label>
+                <label>字号 <input id="voiceSubtitleFontSize" type="number" min="18" max="96" value="38"></label>
+                <label>文字颜色 <input id="voiceSubtitleColor" type="color" value="#ffffff"></label>
+                <label>描边颜色 <input id="voiceSubtitleOutlineColor" type="color" value="#000000"></label>
+                <label>描边粗细 <input id="voiceSubtitleOutline" type="number" min="0" max="8" step="0.5" value="2"></label>
+              </div>
+              <small class="voice-limit-note">首次对标时输入原片同款字体名称并保存，后续会自动沿用；该字体需已安装在当前电脑。</small>
+              <label class="voice-check"><input id="voiceSubtitleMaskEnabled" type="checkbox"><span>给新字幕增加可调蒙版</span></label>
+              <div id="voiceSubtitleMaskControls" class="voice-mask-controls hidden">
+                <label>蒙版颜色 <input id="voiceSubtitleMaskColor" type="color" value="#000000"></label>
+                <label>透明度 <b id="voiceSubtitleMaskOpacityValue">65%</b><input id="voiceSubtitleMaskOpacity" type="range" min="0" max="100" value="65"></label>
+                <label>内边距 <b id="voiceSubtitleMaskPaddingValue">8</b><input id="voiceSubtitleMaskPadding" type="range" min="2" max="24" value="8"></label>
+              </div>
+              <div class="voice-style-save"><button id="saveVoiceStyleDefaults" type="button">保存为当前产品默认样式</button><small id="voiceStyleSavedHint">参数会自动保存，切换栏目不会丢失</small></div>
+              <label class="voice-check"><input id="voiceBurnSubtitles" type="checkbox" checked><span>把修改后的字幕压入最终 MP4</span></label>
+              <small id="voiceCoverResultNote" class="voice-limit-note">硬字幕无法恢复下面的原画面；遮盖区会压住旧字，再叠加新字幕。请先看左侧源片预览中的半透明框。</small>
+            </div>
+            <div class="voice-production-panel voice-finish-panel">
+              <h3>最终成片</h3>
+              <button class="voice-primary voice-final-button" id="renderVoiceTest">生成最终成片 MP4</button>
+              <div id="voiceRenderStatus" class="voice-render-status">等待生成。先确认原片、声音方式和字幕遮盖范围。</div>
+              <div id="voiceOutputs" class="voice-outputs"><div class="empty">还没有本版成片</div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div id="historyView" class="hidden">
+      <header><div><p class="eyebrow">TASK HISTORY · V3.0</p><h1>历史任务</h1><p>可复制旧任务的参数，切回对应产品后快速再次生成。</p></div><div class="history-actions"><input id="historySearch" placeholder="搜索产品或个人标识"><button class="secondary" id="refreshHistory">刷新历史</button></div></header>
+      <section class="history-overview"><div><span>累计任务</span><b id="historyTaskCount">0</b></div><div><span>成功成片</span><b id="historyOutputCount">0</b></div><div><span>平均重复度</span><b id="historySimilarity">0%</b></div></section>
+      <section class="card"><div id="historyList"><div class="empty">正在读取历史任务…</div></div></section>
+    </div>
+    <section id="outputsPanel" class="card outputs-panel hidden">
+      <div class="card-title"><div><h2>已生成成片</h2><p>按日期 / 产品 / 个人标识自动整理</p></div><div class="actions"><button class="download-all" id="downloadAllOutputs" disabled>一键下载全部 ZIP</button><button class="icon" id="refreshOutputs" title="刷新成片">↻</button></div></div>
+      <div id="outputsList"><div class="empty">正在读取成片…</div></div>
+    </section>
+  </main>
+  <div id="taskDock" class="progress global-task-dock hidden" role="status" aria-live="polite"><div class="dock-head"><b>当前生成任务</b><div><button id="dockMinimize" title="缩小进度条" aria-label="缩小进度条">−</button><button id="dockClose" title="关闭进度条" aria-label="关闭进度条">×</button></div></div><div class="dock-status"><span id="dockProgressText">等待任务</span><b id="dockProgressPercent">0%</b></div><div class="track"><i id="dockProgressBar"></i></div><small id="dockCurrentTask"></small><div class="queue-actions"><button id="dockPause">立即暂停</button><button id="dockResume" class="hidden">继续生成</button><button id="dockStop" class="stop-task">终止任务</button><button id="dockHistory">历史任务</button></div><small class="pause-note">关闭面板不会终止任务；运行中会保留一个小入口，随时可以展开。</small></div>
+  <button id="taskDockChip" class="task-dock-chip hidden"><span id="dockChipText">任务进行中</span><b id="dockChipPercent">0%</b><em>展开</em></button>
+  <div id="updateDemo" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="updateDemoTitle">
+    <div class="demo-dialog">
+      <div class="demo-head"><div><small>V3.0 PRODUCTIVITY TOUR</small><b id="updateDemoTitle">V3.0 功能演示</b><span>只模拟操作，不修改素材、不生成真实视频</span></div><button id="closeUpdateDemo" aria-label="关闭演示">×</button></div>
+      <div class="demo-steps" id="demoSteps"></div>
+      <div class="demo-stage" id="demoStage"></div>
+      <div class="demo-footer"><span id="demoStepLabel">1 / 4</span><div><button class="secondary" id="demoPrevious">上一步</button><button class="primary-location" id="demoNext">下一步</button></div></div>
+    </div>
+  </div>
+  <div id="normalUploadDialog" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="normalUploadTitle">
+    <div class="upload-dialog">
+      <div class="upload-dialog-head"><div><b id="normalUploadTitle">主动上传素材</b><small>先选择素材所属分类，再一次选择多个视频</small></div><button id="closeNormalUpload" aria-label="关闭">×</button></div>
+      <div class="upload-group-options" id="normalUploadGroupOptions"><div class="empty">正在读取模块…</div></div>
+      <p>支持一次选择多个视频，上传后会自动保存到本机对应文件夹。</p>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <input id="viralUploadInput" type="file" accept="video/*,.mkv,.m4v" multiple hidden>
+  <input id="normalUploadInput" type="file" accept="video/*,.mkv,.m4v" multiple hidden>
+  <script src="./app.js?v=5.4.1-workspace-navigation"></script>
+</body>
+</html>

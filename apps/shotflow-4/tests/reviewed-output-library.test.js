@@ -1,0 +1,42 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const os=require('node:os');
+const {library}=require('../output-library');
+
+test('独立审核索引热载入，保留原库、产品隔离及禁用规则',async t=>{
+  const root=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'reviewed-output-')));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const file=path.join(root,'output-library-reviewed-v1.json');
+  const dir=path.join(root,'outputs','A','trial');
+  await fs.mkdir(dir,{recursive:true});
+  const trial={id:'trial',workspaceId:'A',output:path.join(dir,'trial.mp4'),videoBytes:1,
+    manifest:path.join(dir,'plan.json'),audit:path.join(dir,'audit.json'),diagnosticPreview:true};
+  for(const f of [trial.output,trial.manifest,trial.audit])await fs.writeFile(f,'1');
+  let held=false;
+  const allowed=t=>t.id!=='trial'||!held;
+  const lib=library(root,allowed);
+  await lib.init({});
+  const prior={id:'history',workspaceId:'A',output:path.join(root,'prior.mp4')};
+  await fs.writeFile(prior.output,'2');
+  await lib.save([prior]);
+  assert.equal(lib.list('A').length,1);
+  await fs.writeFile(file,JSON.stringify([trial,trial,{...trial,id:'history'},{...trial,workspaceId:'B'}]));
+  const list=lib.list('A');
+  assert.equal(list.length,2);
+  assert.equal(list.find(x=>x.id==='trial').deliveryStatus,'检查版');
+  assert.equal(list.find(x=>x.id==='history').output,prior.output);
+  assert.equal(lib.list('B').length,0);
+  held=true;
+  assert.equal(lib.list('A').length,1);
+  held=false;
+  const fresh=library(root,allowed);
+  await fresh.init({});
+  assert.equal(fresh.list('A').length,2);
+  await fs.appendFile(trial.output,'x');
+  assert.equal(fresh.list('A').length,1);
+  await fs.writeFile(file,'invalid');
+  assert.deepEqual(fresh.list('A').map(x=>x.id),['history']);
+});

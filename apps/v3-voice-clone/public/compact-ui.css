@@ -1,0 +1,64 @@
+/* 统一紧凑界面：降低卡片密度，统一各栏目的标题、间距与长内容行为。 */
+:root { --compact-gap: 14px; --compact-radius: 14px; }
+main { padding-top: 84px; padding-bottom: 48px; }
+header, .composer-header, .voice-header { margin-bottom: 14px; }
+header h1, .composer-header h1, .voice-header h1 { margin: 3px 0 6px; font-size: 27px; line-height: 1.22; }
+header p:not(.eyebrow), .composer-header>div:first-child>p:last-child, .voice-header>div>p:last-child { font-size: 13px; line-height: 1.55; }
+.card { min-width: 0; padding: 16px; border-radius: var(--compact-radius); }
+.card-title { gap: 12px; margin-bottom: 13px; }
+.card-title>div:first-child, .title-with-index>div { min-width: 0; }
+.card-title h2 { margin-bottom: 3px; font-size: 18px; line-height: 1.3; }
+.card-title p { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.title-with-index { gap: 10px; }
+.title-with-index>span { flex: 0 0 auto; }
+.grid, .viral-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--compact-gap); }
+.workflow-summary { gap: 10px; margin-bottom: 13px; }
+.workflow-summary .steps { padding: 11px 14px; }
+.workflow-summary .overview>div { padding: 9px 10px; }
+.workflow-summary .overview b { font-size: 18px; }
+.library-toolbar { gap: 7px; padding: 9px; margin-bottom: 11px; }
+.library-toolbar button { min-height: 36px; padding: 7px 11px; font-size: 11px; }
+.mode-panel { padding: 9px 11px; margin-bottom: 10px; }
+.reorder-hint, .tip { padding: 9px 11px; margin: 10px 0; }
+.form-block { margin-bottom: 10px; }
+.form-block label { gap: 5px; font-size: 11px; }
+.form-block input, .form-block select { min-height: 39px; }
+.advanced-rule-group { margin: 8px 0; }
+.rule-note, .preflight-result { margin: 8px 0; }
+.preview, .primary { min-height: 40px; }
+.plan-card { margin-top: 14px; }
+.library-switcher { padding: 10px 12px; margin-bottom: 10px; }
+.viral-hero { gap: 10px; margin-bottom: 13px; }
+.viral-hero>div, .viral-hero>button { min-height: 88px; padding: 13px; }
+.viral-hero b { font-size: 24px; }
+.history-overview { gap: 10px; margin-bottom: 13px; }
+.history-overview>div { padding: 13px 15px; }
+.history-item { padding: 12px 0; }
+.history-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: min(100%, 520px); }
+.history-actions input { min-width: 0; width: 100%; }
+.history-actions button { white-space: nowrap; }
+.voice-notice { padding: 11px 14px; margin-bottom: 12px; }
+.voice-flow { margin-bottom: 13px; }
+.voice-grid, .voice-production-grid { gap: 14px; }
+.voice-production-panel { padding: 16px; border-radius: 14px; }
+.voice-production-panel h3 { margin-bottom: 12px; font-size: 16px; }
+.voice-field { margin-bottom: 11px; }
+.voice-field textarea { max-height: 320px; overflow: auto; }
+.voice-segments { max-height: 330px; }
+.voice-output { padding: 11px; }
+.voice-output video { max-height: 300px; }
+.empty { padding: 26px 14px; }
+@media (max-width: 1180px) {
+  .grid, .viral-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .workflow-summary { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .grid, .viral-layout { grid-template-columns: 1fr; }
+  .card-title { align-items: flex-start; flex-wrap: wrap; }
+}
+@media (max-width: 800px) {
+  .history-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .history-overview>div { padding: 11px; }
+  .history-overview b { font-size: 21px; }
+  .history-actions { width: 100%; margin-top: 10px; }
+}

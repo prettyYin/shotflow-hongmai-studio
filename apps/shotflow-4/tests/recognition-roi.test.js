@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{adjust}=require('../public/recognition-roi');
+test('拖动识别框保持尺寸并限制在视频画面内',()=>{const r={x:.04,y:.7,width:.92,height:.24};assert.deepEqual(adjust(r,-5,-5),{...r,x:0,y:0});const moved=adjust(r,5,5);assert.ok(moved.x+moved.width<=1);assert.ok(moved.y+moved.height<=1);assert.equal(moved.width,r.width);assert.equal(r.x,.04)});
+test('缩放识别框保持左上角并限制最小尺寸与边界',()=>{const r={x:.04,y:.7,width:.92,height:.24};assert.deepEqual(adjust(r,-5,-5,true),{...r,width:.1,height:.03});const resized=adjust(r,5,5,true);assert.equal(resized.x,r.x);assert.equal(resized.y,r.y);assert.equal(resized.x+resized.width,1);assert.equal(resized.y+resized.height,1)});

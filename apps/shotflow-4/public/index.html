@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>if(location.protocol==='file:')location.replace('http://127.0.0.1:3260/')</script><title>镜策 ShotFlow 9.2</title><link rel="stylesheet" href="styles.css?v=4.1.0"><link rel="stylesheet" href="enhancements.css?v=4.0.1"><link rel="stylesheet" href="pipeline.css?v=4.1.0"><link rel="stylesheet" href="pink-dashboard.css?v=5.0.0"><link rel="stylesheet" href="compact-ui.css?v=5.2.0-all-sections"><link rel="stylesheet" href="storyboard.css?v=preview-14"><link rel="stylesheet" href="production-workspace.css?v=7"><link rel="stylesheet" href="studio.css?v=14"><link rel="stylesheet" href="whole-library.css?v=3"></head>
+<body class="production-workspace"><aside><div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div><nav>
+  <button data-nav-target="/modules/composer">素材重组</button>
+  <button class="active" aria-current="page">对标智能裂变</button>
+  <button data-nav-target="/content-review-lite.html">内容预审修复 <i>新</i></button>
+  <button data-nav-target="/modules/voice">智能口播</button>
+  <button id="openShotflowHistory" aria-haspopup="dialog" disabled>历史任务 <i id="taskCount">0</i></button>
+</nav><div class="aside-note"><b>统一工作台</b><span>素材、裂变、预审修复与口播都从这里进入。</span><small>本地剪辑 · 云端辅助识别</small></div></aside>
+<main>
+<header class="production-header"><div><small class="studio-kicker">镜策 · 视频工作台</small><h1>智能爆款视频裂变</h1></div><div class="status"><span id="engineDot"></span><b id="engineStatus">正在检查引擎</b></div></header>
+<section id="dropSource" class="source-bar" aria-label="原片与素材">
+  <button class="ghost" id="chooseOriginal" type="button">＋ 选择或拖入对标视频</button>
+  <span id="originalLabel">尚未选择原片</span>
+  <button class="ghost" id="addMaterial" type="button" aria-expanded="false" aria-controls="materialMenu">＋ 添加素材</button>
+  <span id="materialLabel"></span>
+  <div id="materialMenu" hidden>
+    <button class="ghost" id="newFinished" type="button">导入成片文件夹</button>
+    <button class="ghost" id="newLibrary" type="button">选择产品素材目录</button>
+    <button class="ghost" id="rescanHere" type="button">重新扫描</button>
+    <button class="ghost" id="seeLibrary" type="button">管理素材库</button>
+  </div>
+</section>
+<section class="production-overview" aria-labelledby="productionTitle">
+  <div class="production-player">
+    <div id="previewEmpty" class="production-preview-empty">
+      <div id="sourcePrompt"><h2>对标原片</h2><p>选择或拖入对标视频后，在这里查看原片。</p><button id="importFirstBenchmark" class="ghost" type="button" hidden>选择原片</button></div>
+      <div id="benchmarkScreen" class="source-screen" hidden>
+        <b>对标原片</b>
+        <video id="referencePlayer" aria-label="对标原片" controls playsinline preload="metadata"></video>
+      </div>
+    </div>
+  </div>
+  <div class="production-controls">
+    <h2 id="productionTitle">生成成片</h2>
+    <div id="primarySettings" class="production-settings"></div>
+    <div id="capacity" role="status" hidden></div>
+    <div id="autoChecks"><span>按卖点匹配</span><span>AI 切点预审</span><span>复用已审片段</span><span>逐帧与原声检查</span></div>
+    <div id="differencePolicy"><b>批量差异</b>　任意两条画面差 ≥12 秒 · ≥3 个动作段 · 优先错开位置，允许同位置换画面</div>
+    <div class="production-actions">
+      <button id="render" class="primary" type="button" disabled>一键生成成片</button>
+      <button id="renderPreview" class="ghost" type="button" disabled>预览当前组合</button>
+    </div>
+    <div class="production-result">
+      <span id="batchGoal" hidden></span>
+      <dl><div><dt>本条换画时长</dt><dd id="newCoverage">—</dd></div><div><dt id="batchCoverageLabel">实际替换率</dt><dd id="batchCoverage">—</dd></div><div><dt>合格成片</dt><dd id="batchDeliverables">—</dd></div></dl>
+      <p id="selectedSources" hidden></p><progress id="batchProgress" value="0" max="100" hidden></progress><p id="renderStatus" role="status">等待生成</p>
+      <div id="batchQuality"></div><div id="currentGaps"></div>
+    </div>
+    <div class="production-actions production-locks">
+      <button id="openShotSettings" class="ghost" type="button">查看与锁定镜头</button>
+      <button id="replenishFootage" class="ghost" type="button">按缺口补料</button>
+    </div>
+  </div>
+</section>
+<section id="deliveries" class="studio-card">
+  <div class="studio-head"><h2>本批成片</h2><div><button class="ghost" id="feedClips">＋ 补充爆款成片</button><button class="ghost" id="openLibrary">打开成片库</button><a id="zipBatch" hidden>批量下载</a></div></div>
+  <div id="batchStages" hidden aria-live="polite"></div>
+  <div id="batchRows"><p>成片会逐条显示在这里，完成一条即可下载。</p></div>
+  <div id="supply"></div><div id="aiSummary"></div>
+</section>
+<dialog id="vault" class="studio-modal"><div class="studio-head"><h2>成片库</h2><div><button type="button" class="ghost" id="vaultClearBatch" hidden>仅看本批 · 显示全部批次</button><button type="button" class="ghost" id="vaultRefresh" aria-live="polite">刷新</button><button class="ghost" id="closeVault">关闭</button></div></div>
+<details class="studio-audit" id="decisionVault" hidden><summary>待核对库</summary><div id="decisionItems"></div></details>
+<div class="vault-search"><strong id="vaultProduct"></strong><input type="search" placeholder="搜索对标视频" aria-label="搜索对标视频" id="vaultFind"><input type="date" id="vaultDay" aria-label="生成日期"><select id="vaultType" aria-label="成片状态"><option value="">全部状态</option><option>重复度达标</option><option>重复度超限</option><option>合格</option><option>待确认</option><option>待复核</option><option>检查版</option><option>历史输出</option></select><button type="button" class="ghost" id="vaultRefreshSave" disabled hidden>批量下载</button></div><div id="vaultRows"></div></dialog>
+<dialog id="watchOutput" class="studio-modal" aria-labelledby="watchTitle">
+  <div class="studio-head"><h2 id="watchTitle">预览</h2><button class="ghost" id="closeWatch">关闭</button></div>
+  <video controls playsinline aria-label="成片播放器"></video>
+  <div id="watchInfo" class="finished-preview-body"></div>
+  <div id="watchRanges"></div>
+</dialog>
+<details class="card production-details" id="productionDetails">
+  <summary>高级设置与逐镜调整</summary>
+<section class="stats"><article><span>可用素材</span><b id="statAssets">0</b><small>本地视频文件</small></article><article><span>预计成片</span><b id="statDuration">0秒</b><small>按当前文案估算</small></article><article><span>镜头就绪</span><b id="statScore">—</b><small>已就绪 / 全部镜头</small></article><article><span>已完成任务</span><b id="statTasks">0</b><small>保存在本地</small></article></section>
+<section class="card benchmark-card"><div class="card-head"><div><small>第一步 · 对标输入</small><h2>爆款对标分析</h2><p>选择一条已获授权使用的对标视频，识别口播、节奏、镜头切点和克隆参考段。操作内容会自动保存。</p></div><div class="actions"><button id="clearWorkflowDraft" class="ghost">清空当前草稿</button><button id="selectBenchmark" class="primary">选择并分析对标</button></div></div><div id="benchmarkEmpty" class="benchmark-empty">尚未分析对标视频。批量生成会保持锁定，直到真实链路预检通过。</div><div id="benchmarkResult" class="benchmark-result hidden"><video id="benchmarkVideo" controls></video><div><b id="benchmarkName"></b><p id="benchmarkMeta"></p><label>整理稿<textarea id="benchmarkTranscript" rows="5"></textarea></label><details class="benchmark-reference-settings"><summary>声音克隆参考文字</summary><label><textarea id="benchmarkReference" aria-label="声音克隆参考文字" rows="2" placeholder="与对标视频前 8 秒声音对应"></textarea></label></details></div></div></section>
+<section class="card storyboard-card">
+  <div class="card-head"><div><h2>内容段落</h2><p id="continuitySummary">横向查看画面，拖动段号旁的把手换序。</p></div><div class="actions"><button id="reviewStoryBoundaries" type="button" class="ghost" hidden>复核边界</button><button id="checkStoryContinuity" type="button" class="ghost">检查连续画面</button><span id="saveState" role="status">自动保存</span></div></div>
+  <div class="story-ai-tools"><select id="storyAIModel" aria-label="AI 分镜模型"></select><button id="storyAIAnalyze" type="button" class="primary" disabled>AI 分析画面</button>
+    <details id="storyAIConfig"><summary>配置火山方舟</summary><form id="storyAIKeyForm"><input id="storyAIKey" type="password" aria-label="方舟 API Key" autocomplete="off" required><button type="submit" class="ghost">保存到本机</button></form><small id="storyAIKeyHint">保存一次，重启镜策后自动沿用。</small>
+      <form id="storyAIEndpointForm"><input id="storyAIEndpoint" aria-label="方舟接入点 ID" placeholder="方舟接入点 ID" autocomplete="off" spellcheck="false" required><button type="submit" class="ghost">测试并启用</button><button id="storyAIDisableEndpoint" type="button" class="ghost" hidden>恢复内置模型</button></form><small id="storyAIEndpointStatus" role="status"></small>
+      <label><input id="storyAIAutoBoundaries" type="checkbox">导入后用方舟复核待定边界</label><small>仅发送相关关键帧和口播文字，可能产生调用费用。</small></details>
+    <span id="storyAIStatus" role="status"></span>
+  </div>
+  <div id="storyGroups"></div>
+  <details class="story-matrix-details" id="storyMatrixDetails"><summary>逐镜编辑</summary><button id="storyShowAll" type="button" class="ghost" hidden>查看全部镜头</button> <button id="restoreSourceScenes" class="ghost">恢复原片分段</button><div id="storySummary"></div><div id="storyboard"></div><div id="storyPages" class="story-pages"></div></details>
+</section>
+<div class="workspace"><section class="card library"><div class="card-head"><div><small>素材准备</small><h2>当前产品素材库</h2></div></div><div class="product-library-controls"><label for="libraryProduct">产品 <select id="libraryProduct" disabled><option>正在读取产品…</option></select></label><p id="libraryPath">尚未选择素材文件夹</p><div class="actions"><button id="clearLibrary" type="button" class="ghost">清空列表</button><button id="rescan" type="button" class="primary">重新扫描</button><button id="selectFolder" class="ghost">更换此产品的素材目录</button><button id="analyzeLibrary" class="ghost" type="button" hidden>AI 识别新增素材</button></div><p>豆包仅识别未处理或已变更的素材，按调用计费。</p><p id="libraryVisionStatus" role="status"></p><details id="libraryVisionFailures" hidden><summary>查看失败明细</summary><ul></ul></details></div><div class="tag-legend"><b>推荐文件夹命名</b><span>01_开头</span><span>02_痛点</span><span>03_产品</span><span>04_使用</span><span>05_效果</span><span>06_结尾</span></div><div id="assetPages" class="story-pages"></div><div id="assetGrid" class="asset-grid"><div class="empty">选择素材文件夹后，系统会自动读取视频并推断基础标签。</div></div></section>
+<section class="card script"><div class="card-head"><div><small>第二步 · 裂变方案</small><h2>校正文案与素材组合</h2><p>保留确认后的逐段结构。当前使用产品词库纠错与本地规则整理，模型语义改写后续接入。</p></div></div><label>对标基础文案<textarea id="scriptText" readonly rows="5" placeholder="分析对标后会自动带入口播，可人工校正识别错字。"></textarea></label><div class="two"><label>输出数量<input id="variantCount" type="number" min="1" max="500" value="5"><small>每批 1–500 条，按可用组合去重</small></label><label>声音方式<select id="voiceMode"><option value="clone">克隆对标原声</option><option value="system">系统配音 · 链路测试</option></select></label></div><input id="pace" type="hidden" value="balanced"><input id="referenceAsset" type="hidden" value=""><div id="refTextWrap" class="hidden"><textarea id="referenceText"></textarea></div><details class="editor-settings"><summary>产品词库与输出设置</summary><label>纠错词库（每行：识别错词=正确词语）<textarea id="productGlossary" rows="3" placeholder="例如：软魔=软膜"></textarea></label><label>输出清晰度<select id="resolution"><option value="720">720p · 优先速度</option><option value="1080">1080p · 高清输出</option></select></label><p>不同组合保留同一确认文案，变化来自素材选择。可在素材库中识别新增素材，再按动作与时长匹配。</p></details><label class="check"><input id="coverOriginal" type="checkbox">遮盖素材原字幕，再压入与新口播同步的字幕</label><button id="generatePlan" class="wide primary">一键校正并匹配素材</button><div id="optimizationNote" role="status"></div><details class="editor-settings" id="chatCutCandidates">
+<summary>ChatCut 候选区间</summary>
+<p>导出当前分镜和素材任务，让 ChatCut Desktop 找出完整动作，再导入返回的 JSON。候选会参与匹配和成片复核。</p>
+<button type="button" id="exportChatCut">导出找素材任务</button>
+<button type="button" id="importChatCut">导入候选 JSON</button>
+<button type="button" id="clearChatCut">清除已导入候选</button>
+<input id="chatCutFile" type="file" accept=".json,application/json" hidden>
+<div id="chatCutStatus" role="status"></div>
+</details><details id="changesPanel" hidden><summary>查看文案修改记录</summary><div id="changesList"></div></details><div id="variantTabs" class="variant-tabs"></div></section>
+<section class="card preflight-card"><div class="card-head"><div><small>第三步 · 强制质检</small><h2>生成前链路预检</h2><p>检查逐镜头完整性、配音、视频解码和磁盘空间。</p></div><button id="runPreflight" class="primary">开始深度预检</button></div><div id="preflightChecks" class="check-grid"><div class="empty">完成对标分析和素材选择后运行。未通过前不能批量生成。</div></div></section>
+<section class="card timeline-card"><div class="card-head"><div><small>镜头脚本</small><h2>替换画面与检查</h2><p>查看每段匹配理由，补齐缺失素材并确认疑问项。渲染以每段真实配音时长对齐，字幕不会跨段。</p></div><button id="regenerate" class="ghost">重排未锁定</button></div><div id="timeline" class="timeline"><div class="empty">请先选择素材库并输入口播文案。</div></div></section></div></details>
+</main>
+<dialog id="shotflowHistory" class="mediakit-dialog" aria-labelledby="shotflowHistoryTitle">
+  <div class="group-detail-heading">
+    <h3 id="shotflowHistoryTitle">历史任务</h3>
+    <div class="actions"><button data-nav-target="/modules/history" type="button" class="ghost">素材重组历史</button><button id="closeShotflowHistory" type="button" class="ghost" autofocus>关闭</button></div>
+  </div>
+  <div id="historyOutput"></div>
+</dialog>
+<div id="toast"></div><script src="original-locks.js?v=11"></script><script src="delivery.js?v=16"></script><script src="replacement-budget.js?v=3"></script><script src="plan-preview.js?v=1"></script><script src="whole-library.js?v=4"></script><script src="framework-ui.js?v=12.3.0"></script><script src="app.js?v=12.3.0"></script><script src="recognition-roi.js?v=1"></script><script src="recognition-sync.js?v=5"></script><script src="recognition-ui.js?v=6"></script><script src="story-groups.js?v=10"></script><script src="story-groups-ui.js?v=17"></script><script src="storyboard-ai-ui.js?v=10"></script><script src="match-trial.js?v=12.3.0"></script><script src="mediakit-ui.js?v=8"></script><script src="finished-materials-ui.js?v=12.3.0"></script><link rel="stylesheet" href="ph-studio.css?v=103"><script src="ph-studio.js?v=11"></script><script src="studio.js?v=12.3.0"></script><link rel="stylesheet" href="workbench.css?v=20"><script src="result-ui.js?v=12.3.0"></script><script src="output-actions.js?v=12.3.0"></script><script src="source-ranges-ui.js?v=7"></script><script src="shortfall.js?v=2"></script><script src="stock-ui.js?v=12.3.0"></script><link rel="stylesheet" href="quick-workbench.css?v=12.3.0"><script src="quick-workbench.js?v=12.3.0"></script><script src="workbench.js?v=12.3.0"></script></body></html>

@@ -1,0 +1,121 @@
+/* 镜策 ShotFlow 5.0 视觉层：参考成熟内容管理后台的信息层级，保留原有功能与品牌。 */
+:root{
+  --bg:#f7f5fb;
+  --card:#fff;
+  --ink:#2f3038;
+  --muted:#858894;
+  --line:#ebe9f0;
+  --green:#ff3f96;
+  --green-dark:#e92d82;
+  --mint:#fff0f7;
+  --accent:#ff4aa0;
+  --red:#d94b63;
+  --blue:#7b76d8;
+  --pink:#ff3f96;
+  --pink-soft:#fff0f7;
+  --pink-line:#ffc6df;
+  --lavender:#f2eff9;
+}
+html{background:var(--bg)}
+body{background:linear-gradient(135deg,#f5f8fc 0,#f8f5fb 48%,#fff7fb 100%);color:var(--ink);font-family:"Inter","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.01em}
+
+/* 左侧导航 */
+aside{width:190px;padding:20px 16px;background:rgba(255,255,255,.97);color:var(--ink);border-right:1px solid #eceaf1;box-shadow:8px 0 30px rgba(71,58,94,.025);z-index:12}
+.brand{gap:10px;margin:0 4px 28px;padding:0 2px}
+.brand>span,.mobile-brand>span{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#ff6aa9,#f52f8a);color:#fff;box-shadow:0 8px 20px rgba(255,63,150,.22);font-size:19px;font-weight:900}
+.brand b{font-size:16px;color:#292a31;letter-spacing:-.02em}.brand small{font-size:10px;color:#a1a2aa;margin-top:3px}
+nav{gap:5px}
+nav button{position:relative;padding:12px 13px 12px 16px;border-radius:10px;color:#666873;font-size:13px;font-weight:560;transition:.18s}
+nav button:hover{background:#faf5f8;color:#d82f7c}
+nav button.active{background:linear-gradient(90deg,#fff0f7,#fff7fb);color:#e62f82;box-shadow:none;font-weight:750}
+nav button.active:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--pink)}
+nav i{background:#f3f1f5;color:#92939b}.new-badge{background:linear-gradient(135deg,#ff65a8,#ff3f96)!important;color:#fff!important}
+.local{margin:18px 2px 0;padding:12px;border:1px solid #eeeaf1;border-radius:12px;background:#fbfafc;color:#8d8f98;font-size:10px}.local span{color:#a5a6ad!important}
+
+/* 顶部模块导航 */
+.app-topbar{position:fixed;z-index:10;left:190px;right:0;top:0;height:66px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:rgba(255,255,255,.95);border-bottom:1px solid #eceaf1;box-shadow:0 4px 18px rgba(70,54,91,.035);backdrop-filter:blur(16px)}
+.topbar-navigation{display:flex;align-items:center;height:100%;gap:5px}
+.topbar-navigation button{height:38px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#777983;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
+.topbar-navigation button span{margin-right:6px;color:#a8a8af}.topbar-navigation button:hover{background:#faf3f7;color:#e42f82}.topbar-navigation button.active{color:#fff;background:linear-gradient(135deg,#ff77aa,#ff3693);box-shadow:0 7px 17px rgba(255,63,150,.18)}.topbar-navigation button.active span{color:#fff}
+.topbar-account{display:flex;align-items:center;gap:9px;color:#686a73;font-size:11px;white-space:nowrap}.runtime-dot{width:7px;height:7px;border-radius:50%;background:#31ba79;box-shadow:0 0 0 4px #e8f8f0}.topbar-account button{height:32px;border:1px solid #ebe7ed;border-radius:9px;background:#fff;color:#73747d;padding:0 11px;cursor:pointer}.topbar-account button:hover{border-color:var(--pink-line);color:var(--pink)}.topbar-account i{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ffe0ec,#ffb5d4);color:#e52c80;font-style:normal;font-weight:900}
+
+/* 页面与标题 */
+main{margin-left:190px;width:calc(100% - 190px);max-width:none;padding:92px 30px 70px}
+main>div,main>section,main>header{max-width:1680px;margin-left:auto;margin-right:auto}
+header h1,.composer-header h1{font-size:27px;letter-spacing:-.04em;color:#292a31}.eyebrow{color:#df3880!important;letter-spacing:.15em}.composer-header{padding:2px 2px 0}.composer-header>div:first-child>p:last-child{color:#8c8e97}
+.header-badges span,.header-badges button{border-radius:9px!important}.demo-launch{background:var(--pink)!important;color:#fff!important;border:0!important}.safe-badge,#ffmpegBadge{background:#fff!important;border:1px solid #ebe8ef!important;color:#6f717a!important}
+
+/* 工作区与筛选条 */
+.workspace-console{padding:13px 15px;border-color:#ebe8ef;border-radius:14px;box-shadow:0 8px 28px rgba(70,54,91,.045)}
+.workspace-console-main{grid-template-columns:minmax(230px,300px) auto minmax(320px,1fr) auto}
+.workspace-picker small,.workspace-output small{color:#9798a1}.workspace-picker select{border-color:#ebe8ef;background:#fff;border-radius:9px}.workspace-console-main>button{border-color:#ffd0e3;background:#fff4f9;color:#df337f}.workspace-output{border-color:#eeeaf1}.workspace-actions .primary-location{background:var(--pink)}
+.workspace-actions button,.output-location-actions button{background:#f7f5f8;color:#777984}.workspace-actions button:hover,.output-location-actions button:hover{color:var(--pink);background:var(--pink-soft)}
+.workspace-console .task-queue-panel{background:#faf9fb}.workspace-advanced{border-color:#f0edf2}.workspace-advanced summary{color:#8b7b84}
+
+/* 步骤、指标与内容卡片 */
+.workflow-summary .steps,.overview>div,.card,.viral-hero>div,.viral-hero>button,.library-switcher{border-color:#ebe8ef;box-shadow:0 8px 28px rgba(70,54,91,.04)}
+.workflow-summary .steps{border-radius:14px}.step.active{color:var(--pink)}.step.active b{background:linear-gradient(135deg,#ff65a8,#ff3491);box-shadow:0 6px 13px rgba(255,63,150,.2)}.step b{background:#f3f1f5;color:#8b8c94}.line{background:#edeaf0}
+.overview>div{border-radius:14px}.overview-icon.green,.overview-icon.gold,.overview-icon.blue{background:#fff0f7;color:var(--pink)}.overview>div:nth-child(2) .overview-icon{background:#fff6e8;color:#d89428}.overview>div:nth-child(3) .overview-icon{background:#f0effd;color:#7771d1}
+.card{border-radius:17px;padding:20px;box-shadow:0 10px 32px rgba(61,46,82,.045)}
+.card-title h2{color:#303139}.card-title p{color:#999aa2}.title-with-index>span{background:var(--pink-soft);color:var(--pink)}
+.grid,.viral-layout{grid-template-columns:minmax(0,1fr) 345px;gap:16px}
+
+/* 素材管理工具栏 */
+.library-card-heading{border-color:#f0edf2}.library-toolbar{border-color:#ece9ef;background:#fbfafc;border-radius:12px}
+.library-toolbar .upload-entry,.upload-entry{background:linear-gradient(135deg,#ff63a6,#ff3693);box-shadow:0 7px 16px rgba(255,63,150,.16)}.upload-entry:hover{background:#e92d82}
+.library-action-primary .secondary,.secondary,.cache-action{background:#f7f5f8!important;border-color:#ebe8ef!important;color:#777984!important}.secondary:hover,.cache-action:hover{background:#fff0f7!important;color:#df337f!important;border-color:#ffc9df!important}
+.library-action-reset .reset-library{border-color:#f0d5df;color:#c84d72;background:#fff}
+.mode-panel{border-color:#ece9ef;background:#faf9fb}.mode-switch{background:#f0edf2}.mode-switch button.active{color:var(--pink);box-shadow:0 2px 8px rgba(74,55,90,.08)}
+.reorder-hint{border-color:#e6cbd7;background:#fff8fb;color:#887680}.reorder-hint b{color:#da377d}
+.group,.normal-group,.viral-group{border-color:#ece9ef}.group:hover,.normal-group:hover{border-color:#f4accb;box-shadow:0 6px 18px rgba(255,63,150,.06)}.group .order{background:#fff0f7;color:#e33782}.count.ready,.folder-summary.enabled{background:#fff0f7;color:#dc337e}.folder-toggle.enabled{border-color:#f3a9c8;background:#fff0f7;color:#d82f7c}
+.material-row.selected,.viral-item.selected{border-color:#ef8fba;background:#fff4f9}.material-row input,.viral-item input,.voice-check input,.voice-consent input{accent-color:var(--pink)}
+.tip{border-color:#f1e4bd;background:#fffbef;color:#7b6d48}
+
+/* 表单与主要操作 */
+.settings-card input,.settings-card select,.voice-field select,.voice-field textarea,.voice-inline-fields input,.voice-inline-fields select{border-color:#e7e4eb;background:#fff}.settings-card input:focus,.settings-card select:focus,.voice-field input:focus,.voice-field select:focus,.voice-field textarea:focus{border-color:#f28db9;box-shadow:0 0 0 3px #fff0f7;outline:0}
+.form-block{border-color:#f0edf2}.advanced-rule-group{border-color:#ece9ef;background:#fbfafc}.advanced-rule-group summary{color:#765d69}.naming-block{border-color:#f0d5df;background:#fff8fb}.naming-block>b{color:#b14a74}
+.preview{background:#fff0f7;color:#df337f}.preview:hover{background:#ffe2ee}.primary,.voice-primary,.download-all,.output-item a,.voice-output a.primary{background:linear-gradient(135deg,#ff62a6,#ff3592)!important;color:#fff!important;box-shadow:0 7px 18px rgba(255,63,150,.18)}.primary:hover,.voice-primary:hover,.download-all:hover{background:#e82d82!important}.rule-note,.preflight-result{background:#faf8fb;border-color:#ece8ef;color:#777984}.rule-note span{color:var(--pink)}
+.progress{background:#fff7fb}.track{background:#f0e5eb}.track i{background:linear-gradient(90deg,#ff72ac,#ff3693)}
+
+/* 爆款、历史、口播统一 */
+.viral-hero>button{background:linear-gradient(135deg,#ff6caa,#ff3b94);color:#fff}.viral-hero>button b{color:#fff}.viral-hero>button small{color:#ffe6f1}.viral-primary{background:linear-gradient(135deg,#ff65a7,#f3318a)!important}
+.voice-notice{background:linear-gradient(135deg,#fff0f7,#f5f0ff);color:#4f4650;border:1px solid #f0d6e2}.voice-notice small{color:#8d7c85}.voice-engine-badge{border-color:#f1c6d9;background:#fff3f8;color:#db347e}.voice-flow b{background:var(--pink)}.voice-production-panel,.voice-clone-settings,.voice-material-summary,.voice-segment,.voice-variant{border-color:#ebe8ef;background:#fbfafc}.voice-production-panel h3{color:#3b3438}.voice-secondary,.voice-variant button,.voice-output a{border-color:#f0cbdb;background:#fff0f7;color:#db347e}.voice-cover-controls{background:#fff9ec;border-color:#f1dfb9}
+.history-overview>div,.history-item{border-color:#ebe8ef}.history-overview>div{box-shadow:0 8px 26px rgba(70,54,91,.04)}
+.modal-backdrop{background:rgba(47,35,54,.48);backdrop-filter:blur(5px)}.upload-dialog{border:1px solid #eee9f0}.upload-dialog-head>button{background:#fff0f7;color:#df337f}.upload-group-options>button:hover{border-color:#ef9fc2;background:#fff3f8}.upload-group-options>button>b{background:#fff0f7;color:#df337f}
+#toast{background:#3b3439;box-shadow:0 10px 30px rgba(40,25,35,.2)}
+
+@media(max-width:1100px){
+  .topbar-navigation button{padding:0 10px}.topbar-account b{display:none}
+  .workspace-console-main{grid-template-columns:1fr auto}.grid,.viral-layout{grid-template-columns:minmax(0,1fr) 320px}
+}
+@media(max-width:800px){
+  aside,.app-topbar{display:none}main{margin:0;width:100%;padding:18px 16px 50px}.mobile-tabs{background:#f0edf3}.mobile-tabs button.active{color:var(--pink)}
+  .mobile-brand>span{background:linear-gradient(145deg,#ff64a6,#ff3592)}.grid,.viral-layout{grid-template-columns:1fr}.card{padding:16px}
+}
+
+/* 5.1 低饱和视觉修订：以中性色承载内容，仅在主操作与选中状态使用品牌色。 */
+:root{--bg:#f5f5f7;--card:#fff;--ink:#29282d;--muted:#77777f;--line:#e7e3e6;--green:#b65f7d;--green-dark:#9f506c;--mint:#f6edf1;--accent:#b65f7d;--pink:#b65f7d;--pink-soft:#f6edf1;--pink-line:#dfc2cc;--lavender:#f1eff2}
+body{background:#f5f5f7;font-size:14px;line-height:1.55;letter-spacing:0}
+.brand>span,.mobile-brand>span{background:#b85f7d;box-shadow:none}.brand b{font-weight:700}.brand small{font-weight:400}
+nav button{font-size:14px;font-weight:500;color:#68676d}nav button.active{background:#f6eef1;color:#a64f6d;font-weight:650}nav button.active:before{background:#b65f7d}nav button:hover{background:#f6f2f4;color:#9f506c}.new-badge{background:#b65f7d!important}
+.app-topbar{box-shadow:0 3px 14px rgba(45,38,42,.035)}.topbar-navigation button{font-weight:550}.topbar-navigation button.active{background:#b65f7d;box-shadow:none}.topbar-navigation button:hover{background:#f6eef1;color:#9f506c}
+header h1,.composer-header h1{font-size:30px;font-weight:720;line-height:1.2}.eyebrow{color:#9e5b71!important;font-weight:700}.composer-header>div:first-child>p:last-child{font-size:15px;font-weight:400}
+.demo-launch,.workspace-actions .primary-location{background:#b65f7d!important}.flow>div.active b,.step.active b{background:#b65f7d;box-shadow:none}.flow>div.active,.step.active{color:#a4516e}
+.library-toolbar .upload-entry,.upload-entry,.primary,.voice-primary,.download-all,.output-item a,.voice-output a.primary,.viral-hero>button,.viral-primary{background:#b65f7d!important;box-shadow:none!important}.library-toolbar .upload-entry:hover,.upload-entry:hover,.primary:hover,.voice-primary:hover,.download-all:hover{background:#9f506c!important}
+.title-with-index>span,.overview-icon.green,.count.ready,.folder-summary.enabled{background:#f5ecef;color:#9f506c}.material-row.selected,.viral-item.selected,.shot.locked{border-color:#d9aebd;background:#fbf5f7}
+.card-title h2{font-weight:680}.card-title p,.rule-note,.preflight-result{font-weight:400}.card,.workspace-console,.workflow-summary .steps,.overview>div{box-shadow:0 7px 22px rgba(42,34,39,.04)}
+.progress{background:#faf7f8}.track i{background:#b65f7d}.voice-flow b{background:#b65f7d}.voice-notice{background:#f7f1f3;border-color:#eadde2}
+
+/* 全局产品上下文：先选产品，再进入任意功能模块。 */
+.app-topbar{justify-content:flex-start;gap:12px;padding-left:22px;padding-right:20px}
+.topbar-navigation{flex:1 1 auto;min-width:0}
+.topbar-workspace-context{display:flex;align-items:center;gap:6px;flex:0 1 390px;min-width:270px;padding-left:12px;border-left:1px solid #ece8eb}
+.topbar-workspace-context>span{font-size:10px;color:#99979d;white-space:nowrap}
+.topbar-workspace-context select{min-width:0;max-width:180px;height:34px;flex:1;border:1px solid #e5dfe3;border-radius:9px;background:#faf8f9;color:#38353a;padding:0 28px 0 10px;font-size:12px;font-weight:650;outline:0}
+.topbar-workspace-context select:focus{border-color:#d6a9b9;box-shadow:0 0 0 3px #f7edf1}
+.topbar-workspace-context button{height:34px;border:1px solid #e7e1e4;border-radius:9px;background:#fff;color:#765d67;padding:0 9px;font-size:11px;white-space:nowrap;cursor:pointer}
+.topbar-workspace-context button:hover{border-color:#d9b2c0;background:#f8f0f3;color:#9f506c}
+.topbar-workspace-context #workspacePanelToggle span{display:inline-block;margin-left:3px}
+.topbar-account{flex:0 0 auto}
+@media(max-width:1450px){.topbar-workspace-context{flex-basis:320px}.topbar-workspace-context>span{display:none}.topbar-navigation button{padding:0 9px}.topbar-account>b{display:none}}
+@media(max-width:1180px){.topbar-workspace-context{min-width:220px;flex-basis:260px}.topbar-workspace-context #createWorkspace{font-size:0;width:34px;padding:0}.topbar-workspace-context #createWorkspace:after{content:'+';font-size:18px}.topbar-account .runtime-dot,.topbar-account>b{display:none}}

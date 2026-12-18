@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:3260/content-review.html')</script>
+  <title>内容预审与修复 · 镜策 ShotFlow</title>
+  <link rel="stylesheet" href="styles.css?v=4.1.1">
+  <link rel="stylesheet" href="content-review.css?v=1.0.0">
+  <link rel="stylesheet" href="pink-dashboard.css?v=5.1.0-muted">
+  <link rel="stylesheet" href="compact-ui.css?v=5.2.0-all-sections">
+</head>
+<body class="review-page">
+  <aside>
+    <div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div>
+    <nav>
+      <button onclick="location.href='/modules/composer'+location.search">素材重组</button>
+      <button onclick="location.href='/'+location.search">对标智能裂变</button>
+      <button class="active" aria-current="page">内容预审修复 <i>新</i></button>
+      <button onclick="location.href='/modules/voice'+location.search">智能口播</button>
+      <button onclick="location.href='/?history=1&amp;'+location.search.slice(1)">历史任务</button>
+    </nav>
+    <div class="aside-note"><b>完整功能已接入</b><span>独立运行，不影响现有素材与任务。</span><small>本地数据 · 本机处理</small></div>
+  </aside>
+  <main>
+    <header class="review-hero">
+      <div><p class="eyebrow">LOCAL CONTENT REVIEW & REPAIR</p><h1>内容预审与修复</h1><p>在成片发布前识别口播、画面文字与卡审片段，并完成文案修改、字幕遮罩、静音、跳剪修复和报告导出。</p></div>
+      <div class="status review-status"><span id="reviewDot"></span><b id="reviewStatus">正在检查使用状态</b></div>
+    </header>
+
+    <section class="review-flow">
+      <article><b>01</b><span>导入内容<small>文案或 MP4 成片</small></span></article>
+      <i></i><article><b>02</b><span>智能识别<small>口播、字幕与画面文字</small></span></article>
+      <i></i><article><b>03</b><span>风险定位<small>时间轴与规则命中</small></span></article>
+      <i></i><article><b>04</b><span>修复复检<small>遮罩、静音、跳剪与报告</small></span></article>
+    </section>
+
+    <section class="readiness-card">
+      <div class="readiness-copy"><small>使用准备</small><h2 id="readinessTitle">正在检查…</h2><p id="readinessText">系统正在确认完整工作台是否可以使用。</p></div>
+      <div class="readiness-progress"><div><span id="readinessBar"></span></div><b id="readinessCount">检查中</b></div>
+      <button id="primaryAction" class="primary">请稍候</button>
+    </section>
+
+    <section class="review-grid">
+      <article class="review-card launch-card">
+        <div class="card-title"><span class="module-icon">用</span><div><small>第一次使用</small><h2>三步完成初始化</h2></div></div>
+        <div class="onboarding-steps">
+          <div class="done"><b>1</b><span>完整源码已接入<small>功能文件与规则均已保留</small></span></div>
+          <div class="done"><b>2</b><span>本机配置已保护<small>账号信息不会显示在页面</small></span></div>
+          <div id="runtimeStep"><b>3</b><span>准备运行组件<small id="runtimeStepText">正在检查本机环境</small></span></div>
+        </div>
+        <div class="launch-actions">
+          <button id="openLiteReview" class="primary">立即使用预审修复</button>
+          <button id="openReview" class="primary" disabled>进入完整工作台</button>
+          <button id="startReview" class="ghost" disabled>启动工作台</button>
+          <button id="openSetup" class="ghost">打开准备目录</button>
+        </div>
+      </article>
+
+      <article class="review-card">
+        <div class="card-title"><span class="module-icon soft">能</span><div><small>可以解决什么</small><h2>发布前的一次完整检查</h2></div></div>
+        <div id="capabilities" class="capability-grid"></div>
+      </article>
+    </section>
+
+    <section class="review-card setup-card" id="setupGuide">
+      <div class="setup-head"><div><small>准备指南</small><h2>只需在这台电脑完成一次</h2></div><button id="refreshReview" class="ghost">重新检查</button></div>
+      <div class="setup-grid"><div><b>预审与文案修复 · 当前可用</b><p>可直接识别视频口播，定位卡审点，逐条修改或一键优化并导出报告。</p></div><div><b>画面与视频修复 · 准备后启用</b><p>画面 OCR、时间轴遮罩、静音、跳剪和视频导出需要完整本地运行组件。</p></div></div>
+      <details><summary>查看高级环境诊断</summary><div id="environment" class="environment"></div></details>
+    </section>
+
+    <section class="review-card safety-card"><div><small>数据与兼容性</small><h2>独立运行，不影响现有功能</h2><p>预检模块有自己的运行端口和数据目录。ShotFlow 只提供统一入口，不会覆盖素材库、历史任务或声音克隆数据。</p></div><div class="safety-points"><span>原功能保留</span><span>数据保存在本机</span><span>账号配置不展示</span><span>现有工作流可继续使用</span></div></section>
+  </main>
+  <div id="toast"></div>
+  <script src="content-review.js?v=1.1.1-workspace-navigation"></script>
+</body>
+</html>

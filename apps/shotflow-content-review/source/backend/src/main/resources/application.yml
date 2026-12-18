@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: tool-starter
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/tool_starter?useUnicode=true&characterEncoding=utf8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&preserveInstants=true}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  sql:
+    init:
+      mode: ${DB_INIT_MODE:always}
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 205MB
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: TOOLSESSION
+        http-only: true
+        same-site: strict
+        secure: ${APP_COOKIE_SECURE:false}
+app:
+  registration-enabled: ${APP_REGISTRATION_ENABLED:true}
+  admin-username: ${APP_ADMIN_USERNAME:}
+  admin-password: ${APP_ADMIN_PASSWORD:}
+  demo-username: ${APP_DEMO_USERNAME:}
+  demo-password: ${APP_DEMO_PASSWORD:}
+  data-dir: ${APP_DATA_DIR:.local/data}
+  seed-rules: ${APP_SEED_RULES:examples/rules.example.json}
+  samples: ${APP_SAMPLES:examples/samples.example.json}

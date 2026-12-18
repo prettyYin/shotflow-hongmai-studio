@@ -1,0 +1,12 @@
+﻿/credentials/
+*.zip
+.env
+.env.*
+!.env.example
+.local/
+node_modules/
+dist/
+target/
+*.log
+__pycache__/
+*.pyc

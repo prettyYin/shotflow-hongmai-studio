@@ -1,0 +1,64 @@
+param([switch]$Stop)
+
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+$node = Join-Path $root 'runtime\node.exe'
+$apps = @(
+    @{ Port = 3250; Script = 'apps\v3-voice-clone\server.js' }
+    @{ Port = 3260; Script = 'apps\shotflow-4\server.js' }
+)
+
+function Get-Listener($port) {
+    Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty OwningProcess -Unique
+}
+
+function Test-Owner($processId, $scriptPath) {
+    $process = Get-CimInstance Win32_Process -Filter "ProcessId = $processId"
+    $process.ExecutablePath -ieq $node -and $process.CommandLine -like ('*' + [WildcardPattern]::Escape($scriptPath) + '*')
+}
+
+$started = @()
+try {
+    foreach ($app in $apps) {
+        $scriptPath = Join-Path $root $app.Script
+        foreach ($processId in @(Get-Listener $app.Port)) {
+            if (Test-Owner $processId $scriptPath) {
+                if ($Stop) { Stop-Process -Id $processId }
+            } elseif (!$Stop) {
+                throw "Port $($app.Port) belongs to another process. Stop the older package from its own folder first."
+            }
+        }
+    }
+
+    if ($Stop) { exit 0 }
+
+    foreach ($app in $apps) {
+        if (@(Get-Listener $app.Port).Count -eq 0) {
+            $stdout = Join-Path $root "logs\shotflow-$($app.Port).log"
+            $stderr = Join-Path $root "logs\shotflow-$($app.Port)-error.log"
+            $started += Start-Process -FilePath $node -ArgumentList ('"' + $scriptPath + '"') -WorkingDirectory $root `
+                -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+        }
+    }
+
+    $deadline = (Get-Date).AddSeconds(30)
+    do {
+        $ready = @($apps | Where-Object {
+            try {
+                (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 "http://127.0.0.1:$($_.Port)/api/status").StatusCode -eq 200
+            } catch { $false }
+        })
+        if ($ready.Count -eq $apps.Count) { exit 0 }
+        if (@($started | Where-Object { $_.HasExited }).Count) { break }
+        Start-Sleep -Milliseconds 500
+    } while ((Get-Date) -lt $deadline)
+
+    throw 'ShotFlow did not start. Check the logs folder.'
+} catch {
+    foreach ($child in $started) {
+        if (!$child.HasExited) { Stop-Process -Id $child.Id -ErrorAction SilentlyContinue }
+    }
+    Write-Host $_.Exception.Message
+    exit 1
+}

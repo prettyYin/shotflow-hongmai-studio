@@ -1,0 +1,9 @@
+﻿{
+  "schemaVersion": 1,
+  "note": "Paths are developer-machine locations and are intentionally not shipped. Use download-components.ps1 then place files into approved local paths before verification.",
+  "components": [
+    {"id":"ffmpeg-archive","relativePath":".local/downloads/ffmpeg-9.1-essentials_build.zip","sizeBytes":119467219,"sha256":"B9BBBB3ACECE000CBEEC994F856649354E52C773807841E78908374B24D658FD","license":"GPL-3.0-or-later"},
+    {"id":"whisper-cli-archive","relativePath":".local/downloads/whisper-bin-x64.zip","sizeBytes":8928640,"sha256":"6BA69E3482D7826214F90A6A9C84CA07782AEC1E1D0C6A7C30C994FD5D816CCB","license":"MIT"},
+    {"id":"whisper-small-q5_1","relativePath":".local/downloads/ggml-small-q5_1.bin","sizeBytes":190085487,"sha256":"AE85E4A935D7A567BD102FE55AFC16BB595BDB618E11B2FC7591BC08120411BB","license":"MIT"}
+  ]
+}

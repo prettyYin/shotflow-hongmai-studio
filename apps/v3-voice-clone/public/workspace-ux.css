@@ -1,0 +1,59 @@
+.workspace-console{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px;box-shadow:0 5px 20px rgba(25,67,53,.045)}
+.workspace-console-main{display:grid;grid-template-columns:minmax(230px,330px) auto minmax(300px,1fr) auto;gap:12px;align-items:end}
+.workspace-picker small,.workspace-output small{display:block;color:#668078;font-size:12px;font-weight:800;margin-bottom:6px}
+.workspace-picker select{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb;color:var(--ink);padding:0 12px;font-size:15px}
+.workspace-console-main>button{height:44px;border:1px solid #b8d0c6;background:#edf5f2;color:var(--green);border-radius:10px;padding:0 15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.workspace-output{min-width:0;border-left:1px solid var(--line);padding-left:16px}
+.workspace-output b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.workspace-output span{display:block;margin-top:5px;color:#8a9691;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace-actions{display:flex;gap:8px}
+.workspace-actions button,.output-location-actions button{height:40px;border:0;border-radius:9px;background:#edf3f1;color:var(--green);padding:0 13px;font-size:13px;cursor:pointer;white-space:nowrap}
+.workspace-actions .primary-location{background:var(--green);color:#fff}
+.workspace-console .task-queue-panel{margin:12px 0 0;padding:10px 12px;background:#f7faf8;border:0;border-radius:10px}
+.workspace-console .task-queue-panel>div:first-child b{font-size:13px}.workspace-console .task-queue-panel>div:first-child span{font-size:12px}
+.workspace-advanced{margin-top:10px;border-top:1px solid #edf1ef;padding-top:10px}
+.workspace-advanced summary{width:max-content;color:#5f786f;font-size:13px;font-weight:700;cursor:pointer}
+.advanced-content{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:10px;padding:12px;background:#f7faf8;border-radius:10px}
+.advanced-content .network-bar{margin:0;padding:0;background:transparent;border:0}
+.advanced-content .network-bar b{font-size:12px}.advanced-content .network-bar span{font-size:13px}
+.advanced-content .output-location-actions{display:flex;gap:8px}
+.composer-header{align-items:center;margin-bottom:14px}.composer-header h1{font-size:28px;margin:4px 0 6px}.composer-header p{font-size:14px}.composer-header .eyebrow{font-size:12px!important;letter-spacing:.08em}
+.composer-header .header-badges span,.composer-header .demo-launch{font-size:13px;padding:9px 12px}
+.workflow-summary{display:grid;grid-template-columns:minmax(420px,1.2fr) minmax(390px,1fr);gap:12px;margin-bottom:16px}
+.workflow-summary .steps,.workflow-summary .overview{margin:0;height:100%}
+.workflow-summary .steps{padding:14px 17px}.workflow-summary .line{margin:0 14px}
+.workflow-summary .overview{gap:8px}.workflow-summary .overview>div{padding:11px 12px}.workflow-summary .overview-icon{width:31px;height:31px}
+.workflow-summary .overview p{font-size:12px}.workflow-summary .overview b{font-size:20px}.workflow-summary .overview small{font-size:11px}
+.local{font-size:13px}.local br{display:none}.local span{display:block;margin-top:5px;color:#c4d8d1}
+.advanced-rule-group{margin:0 0 13px;border:1px solid #e2e9e6;border-radius:10px;background:#f8faf9}.advanced-rule-group summary{padding:11px 12px;color:#48695e;font-size:12px;font-weight:800;cursor:pointer}.advanced-rule-content{padding:0 12px 1px}.advanced-rule-content .form-block:last-child,.advanced-rule-content .naming-block:last-child{border-bottom:0;margin-bottom:11px}
+@media(max-width:1180px){.workspace-console-main{grid-template-columns:1fr auto}.workspace-output{grid-column:1/2;border-left:0;padding-left:0}.workspace-actions{grid-column:2}.workflow-summary{grid-template-columns:1fr}.advanced-content{grid-template-columns:1fr}}
+@media(max-width:800px){.workspace-console{padding:13px}.workspace-console-main{grid-template-columns:1fr}.workspace-console-main>button,.workspace-actions,.workspace-output{grid-column:auto}.workspace-actions{display:grid;grid-template-columns:1fr 1fr}.workspace-actions button{width:100%}.advanced-content{grid-template-columns:1fr}.advanced-content .network-bar{display:grid}.advanced-content .output-location-actions{display:grid;grid-template-columns:1fr}.workflow-summary{display:block}.workflow-summary .overview{margin-top:10px}.composer-header{margin-bottom:12px}}
+
+/* 全局工作区收口：默认仅保留产品、输出位置和设置入口。 */
+.workspace-console-compact{padding:8px 10px;margin-bottom:14px;border-radius:12px;box-shadow:0 5px 18px rgba(70,54,91,.035)}
+.workspace-console-compact .workspace-console-main{grid-template-columns:minmax(190px,260px) auto minmax(190px,1fr) auto;gap:8px;align-items:center}
+.workspace-console-compact .workspace-picker small,.workspace-console-compact .workspace-output small,.workspace-console-compact .workspace-output span{display:none}
+.workspace-console-compact .workspace-picker select,.workspace-console-compact .workspace-console-main>button{height:36px;font-size:12px}
+.workspace-console-compact .workspace-console-main>button#createWorkspace{padding:0 11px}
+.workspace-console-compact .workspace-output{padding-left:12px}
+.workspace-console-compact .workspace-output b{font-size:12px;color:#777984;font-weight:600}
+.workspace-panel-toggle{height:36px!important;border:1px solid #ebe7ed!important;background:#fff!important;color:#73747d!important;padding:0 11px!important}
+.workspace-panel-toggle span{display:inline-block;margin-left:5px;transition:transform .18s}
+.workspace-console-compact .workspace-actions,.workspace-console-compact .workspace-advanced{display:none}
+.workspace-console-compact .task-queue-panel{margin:7px 0 0;padding:7px 10px}
+.workspace-console-compact .task-queue-panel.queue-idle{display:none}
+.workspace-console:not(.workspace-console-compact){padding:13px 15px}
+.workspace-console:not(.workspace-console-compact) .workspace-panel-toggle span{transform:rotate(180deg)}
+.workspace-console:not(.workspace-console-compact) .workspace-panel-toggle{align-self:end}
+@media(max-width:1180px){.workspace-console-compact .workspace-console-main{grid-template-columns:minmax(180px,1fr) auto minmax(170px,1fr) auto}.workspace-console-compact .workspace-output{grid-column:auto;border-left:1px solid var(--line);padding-left:12px}}
+@media(max-width:800px){.workspace-console-compact .workspace-console-main{grid-template-columns:1fr auto}.workspace-console-compact .workspace-output{grid-column:1/2}.workspace-console-compact .workspace-panel-toggle{grid-column:2}.workspace-console-compact .workspace-console-main>button#createWorkspace{display:none}}
+
+/* 顶部产品选择器的低频设置抽屉。 */
+.workspace-console.workspace-console-drawer{margin:-12px 0 14px;padding:12px 14px;border-radius:0 0 13px 13px;border-top:0}
+.workspace-console.workspace-console-drawer .workspace-console-main{grid-template-columns:minmax(320px,1fr) auto;align-items:center}
+.workspace-console.workspace-console-drawer .workspace-output{border-left:0;padding-left:0}
+.workspace-console.workspace-console-drawer .workspace-actions{display:flex}
+.workspace-console.workspace-console-drawer .task-queue-panel{margin-top:10px}
+.workspace-console.workspace-console-drawer .task-queue-panel.queue-idle{display:none}
+.workspace-console.workspace-console-drawer .workspace-advanced{display:block}
+@media(max-width:800px){.workspace-console.workspace-console-drawer{margin:0 0 12px}.workspace-console.workspace-console-drawer .workspace-console-main{grid-template-columns:1fr}.workspace-console.workspace-console-drawer .workspace-actions{display:grid}}

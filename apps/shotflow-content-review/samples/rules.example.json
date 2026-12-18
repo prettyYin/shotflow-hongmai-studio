@@ -1,0 +1,188 @@
+{
+  "label": "示例规则，非真实审核标准",
+  "version": "示例-v1",
+  "updatedAt": "2026-11-24T00:00:00Z",
+  "rules": [
+    {
+      "ruleId": "SKIN-001",
+      "keyword": "祛斑",
+      "category": "医疗功效宣称",
+      "level": "高",
+      "reason": "宣称祛斑可能涉及超出普通化妆品功效范围的表述，需结合产品资质人工判断。",
+      "replacement": "帮助改善肌肤观感",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-002",
+      "keyword": "治愈",
+      "category": "医疗功效宣称",
+      "level": "高",
+      "reason": "治疗或治愈疾病的表述需有充分资质与依据。",
+      "replacement": "日常护理肌肤",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-003",
+      "keyword": "消炎",
+      "category": "医疗功效宣称",
+      "level": "高",
+      "reason": "消炎属于医疗功效暗示，需人工核对产品类别与依据。",
+      "replacement": "温和护理肌肤",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-004",
+      "keyword": "修复敏感肌",
+      "category": "医疗功效宣称",
+      "level": "中",
+      "reason": "可能暗示治疗或修复特定皮肤问题，需结合资质判断。",
+      "replacement": "为敏感肌日常护理提供选择",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-005",
+      "keyword": "根治",
+      "category": "医疗功效宣称",
+      "level": "高",
+      "reason": "根治属于明确治疗承诺。",
+      "replacement": "用于日常护理",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-006",
+      "keyword": "美白",
+      "category": "功效宣称待核实",
+      "level": "中",
+      "reason": "功效宣称应与产品备案功效及证据相符，需人工确认。",
+      "replacement": "提亮肤色观感",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-007",
+      "keyword": "抗皱",
+      "category": "功效宣称待核实",
+      "level": "中",
+      "reason": "需核对产品备案功效及对应测试依据。",
+      "replacement": "改善干燥带来的细纹观感",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-008",
+      "keyword": "淡斑",
+      "category": "功效宣称待核实",
+      "level": "中",
+      "reason": "需确认产品功效依据与适用范围。",
+      "replacement": "改善肤色不均的观感",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-009",
+      "keyword": "永久",
+      "category": "绝对化用语",
+      "level": "高",
+      "reason": "永久性效果承诺通常缺乏可验证边界。",
+      "replacement": "持续使用期间关注肌肤状态",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-010",
+      "keyword": "(?:立刻|马上)见效",
+      "matchType": "regex",
+      "category": "效果承诺",
+      "level": "高",
+      "reason": "即时效果承诺可能夸大且缺少验证条件。",
+      "replacement": "使用后感受以个人体验为准",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-011",
+      "keyword": "一夜变白",
+      "category": "效果承诺",
+      "level": "高",
+      "reason": "短时间显著改变肤色的承诺需充分证据。",
+      "replacement": "日常护理，肤感因人而异",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-012",
+      "keyword": "100%有效",
+      "category": "效果承诺",
+      "level": "高",
+      "reason": "保证性和百分百效果表述风险较高。",
+      "replacement": "实际体验因人而异",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-013",
+      "keyword": "绝对安全",
+      "category": "绝对化用语",
+      "level": "高",
+      "reason": "绝对安全承诺忽略个体差异与使用条件。",
+      "replacement": "按说明使用，留意个人肤况",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-014",
+      "keyword": "最有效",
+      "category": "绝对化用语",
+      "level": "高",
+      "reason": "最高级效果比较需要明确、可核验的范围和依据。",
+      "replacement": "关注配方与使用体验",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-015",
+      "keyword": "全网第一",
+      "category": "绝对化用语",
+      "level": "高",
+      "reason": "排名第一属于绝对化比较表述。",
+      "replacement": "介绍产品特点与适用场景",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-016",
+      "keyword": "人人都适合",
+      "category": "绝对化用语",
+      "level": "中",
+      "reason": "忽略个体肤质差异，可能造成不准确预期。",
+      "replacement": "可先了解成分并结合个人肤质选择",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-017",
+      "keyword": "无副作用",
+      "category": "绝对化用语",
+      "level": "高",
+      "reason": "无法对所有人承诺无不良反应。",
+      "replacement": "建议先阅读成分信息并进行局部测试",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-018",
+      "keyword": "比医院还好",
+      "category": "虚假对比",
+      "level": "高",
+      "reason": "与医疗机构效果比较缺乏适当语境和证据。",
+      "replacement": "聚焦产品自身使用体验",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-019",
+      "keyword": "三天淡斑",
+      "category": "效果承诺",
+      "level": "高",
+      "reason": "具体时限加功效承诺需可核实证据。",
+      "replacement": "持续护理，效果感受因人而异",
+      "enabled": true
+    },
+    {
+      "ruleId": "SKIN-020",
+      "keyword": "彻底去黑头",
+      "category": "效果承诺",
+      "level": "中",
+      "reason": "彻底清除类承诺可能夸大产品作用。",
+      "replacement": "帮助清洁肌肤表面",
+      "enabled": true
+    }
+  ]
+}

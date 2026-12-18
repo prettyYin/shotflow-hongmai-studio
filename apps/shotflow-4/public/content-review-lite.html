@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:3260/content-review-lite.html')</script>
+  <title>内容预审与修复 · 镜策 ShotFlow</title>
+  <link rel="stylesheet" href="styles.css?v=4.1.1">
+  <link rel="stylesheet" href="pink-dashboard.css?v=5.1.0-muted">
+  <link rel="stylesheet" href="content-review-lite.css?v=1.1.0">
+  <link rel="stylesheet" href="compact-ui.css?v=5.2.0-all-sections">
+</head>
+<body class="lite-review-page">
+  <aside>
+    <div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div>
+    <nav>
+      <button onclick="location.href='/modules/composer'+location.search">素材重组</button>
+      <button onclick="location.href='/'+location.search">对标智能裂变</button>
+      <button class="active" aria-current="page">内容预审修复</button>
+      <button onclick="location.href='/modules/voice'+location.search">智能口播</button>
+      <button onclick="location.href='/?history=1&amp;'+location.search.slice(1)">历史任务</button>
+    </nav>
+    <div class="aside-note"><b>预审修复已可用</b><span>口播识别、卡审定位与文案修改均在本机完成。</span><small>不上传第三方 · 不修改原文件</small></div>
+  </aside>
+  <main>
+    <header class="lite-hero">
+      <div><p class="eyebrow">LOCAL CONTENT REVIEW & REPAIR</p><h1>内容预审与修复</h1><p>自动识别视频口播、修改卡审点，并生成替换原声音和字幕的修复成片。</p></div>
+      <div class="lite-head-actions"><button class="ghost" onclick="location.href='/content-review.html'+location.search">完整能力与运行状态</button><span><i></i>当前可使用</span></div>
+    </header>
+    <section class="lite-steps"><span class="active"><b>1</b>识别视频</span><i></i><span><b>2</b>预审修改</span><i></i><span><b>3</b>生成配音字幕</span><i></i><span><b>4</b>导出修复成片</span></section>
+    <section class="lite-layout">
+      <article class="lite-card import-card">
+        <div class="lite-title"><span>01</span><div><h2>导入视频与文案</h2><p>视频仅用于本地预览，不会被上传。</p></div></div>
+        <label class="upload-box" for="videoInput"><input id="videoInput" type="file" accept="video/*"><b>选择视频并自动识别</b><small id="videoName">尚未选择视频</small></label>
+        <video id="videoPreview" controls playsinline></video>
+        <div id="recognitionStatus" class="recognition-status"><span><i></i><b>选择视频后自动转成口播文案</b><small>Whisper 在本机运行，不上传第三方平台</small></span><button id="retryTranscribe" class="text-button" disabled>重新识别</button></div>
+        <div class="field-head"><label for="scriptInput">口播或字幕文本</label><button id="importText" class="text-button">导入 TXT / SRT</button><input id="textFile" type="file" accept=".txt,.srt,text/plain" hidden></div>
+        <textarea id="scriptInput" placeholder="粘贴需要检查的口播、字幕或画面文案……"></textarea>
+        <div class="scan-actions"><button id="scanContent" class="primary">开始规则扫描</button><button id="clearContent" class="ghost">清空</button></div>
+        <p class="scope-note">视频、识别结果和修复成片均保存在本机，不上传第三方平台，也不会修改原文件。</p>
+      </article>
+      <article class="lite-card result-card">
+        <div class="lite-title"><span>02</span><div><h2>扫描结果</h2><p id="resultSummary">等待导入内容</p></div></div>
+        <div id="resultOverview" class="result-overview"><div><b>0</b><small>发现项</small></div><div><b>0</b><small>待处理</small></div><div><b>0</b><small>已处理</small></div></div>
+        <button id="optimizeAll" class="optimize-all" disabled>一键优化全部卡审点</button>
+        <div id="findings" class="findings"><div class="empty-state"><b>尚未开始扫描</b><p>输入文案后点击“开始规则扫描”。</p></div></div>
+      </article>
+      <article class="lite-card report-card">
+        <div class="lite-title"><span>03</span><div><h2>确认稿与修复成片</h2><p>确认文案后生成新声音、新字幕 MP4。</p></div></div>
+        <label for="approvedText">处理后的确认稿</label>
+        <textarea id="approvedText" placeholder="扫描后将在这里生成确认稿"></textarea>
+        <div class="report-status"><span id="reportStatus">未扫描</span><small>结果仅作辅助提示，发布前仍需人工复核。</small></div>
+        <div class="render-options">
+          <label>声音方案<select id="voiceMode"><option value="clone">克隆原声 · 推荐</option><option value="system">系统配音 · 更快</option></select></label>
+          <label class="check-row"><input id="cloneConsent" type="checkbox">我确认已获得该声音的克隆与使用授权</label>
+          <label class="check-row"><input id="coverOriginalSubtitles" type="checkbox" checked>遮盖原字幕并压入修改后的新字幕</label>
+        </div>
+        <button id="renderVideo" class="primary" disabled>生成修复成片 MP4</button>
+        <div id="renderStatus" class="render-status"><b>等待视频与确认稿</b><small>成片会完全替换原声音，不保留旧音轨。</small></div>
+        <div id="renderOutput" class="render-output" hidden><video id="outputPreview" controls playsinline></video><a id="downloadVideo" class="download-button">下载修复成片 MP4</a></div>
+        <button id="exportReport" class="primary" disabled>导出 JSON 预审修复报告</button>
+        <button id="copyApproved" class="ghost" disabled>复制确认稿</button>
+      </article>
+    </section>
+  </main>
+  <div id="toast"></div>
+  <script src="content-review-lite.js?v=1.3.0-product-context"></script>
+</body>
+</html>

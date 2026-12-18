@@ -1,0 +1,24 @@
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary){border:1px solid #ece4e9;border-radius:12px;padding:12px 14px;margin:12px 0;background:#fffcfd;color:#292632}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) summary{color:#943253;cursor:pointer;font-size:14px;font-weight:650}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary)>p{font-size:13px;color:#766d7b;margin:6px 0 12px}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:10px;overflow:auto;max-height:400px;align-items:start}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-card{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px;border:1px solid #ede7ec;border-radius:10px;background:white;font-size:13px;align-items:start}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-play{display:block;position:relative;padding:0;width:86px;aspect-ratio:9/16;overflow:hidden;border-radius:8px;background:#26242a;color:white}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-play img{display:block;width:100%;height:100%;object-fit:cover}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-play span{position:absolute;inset:auto 0 0;padding:18px 0 8px;background:linear-gradient(transparent,#000c);font-size:12px}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-copy{min-width:0;line-height:1.5}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-head{color:#716c77}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-head b{font-size:15px;color:#282634}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-good{color:#207558}
+#singleTakeLibrary .take-grid{max-height:625px}
+#singleTakeLibrary .take-bgm{display:inline-block;background:#f4f1f6;border-radius:5px;padding:0 5px;font-size:12px;color:#665968}
+#singleTakeLibrary .take-copy details[open] label{display:block}
+#singleTakeLibrary .take-copy details[open] div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-warn{color:#955000}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-copy p{margin:4px 0;color:#33323b;font-size:13px;overflow-wrap:anywhere}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) small{display:block;color:#736d78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-copy summary{margin-top:6px;font-size:12px}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-copy :is(textarea,select){width:100%;margin:5px 0;font-size:13px;padding:6px}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-copy label{display:inline;font-size:12px}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .take-copy input{width:auto}
+:is(#takeLibrary,#singleTakeLibrary,#speakerLibrary) .ghost{padding:6px 9px}

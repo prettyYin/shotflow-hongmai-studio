@@ -1,0 +1,114 @@
+.voice-output {
+  border-radius: 12px;
+  padding: 11px;
+}
+
+.voice-output-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.voice-ready {
+  border-radius: 999px;
+  background: #e8f4ef;
+  color: var(--green);
+  padding: 4px 7px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.voice-output video {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  border-radius: 9px;
+  background: #101513;
+  margin: 2px 0 9px;
+}
+
+.voice-load-preview {
+  display: block;
+  width: 100%;
+  min-height: 82px;
+  margin: 2px 0 9px;
+  border: 1px dashed #c5d5cf !important;
+  border-radius: 9px !important;
+  background: #f2f6f4 !important;
+  color: var(--green) !important;
+  font-size: 11px !important;
+  font-weight: 700;
+}
+
+.voice-output-actions,
+.voice-output-assets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.voice-output-assets { margin-top: 7px; }
+
+.voice-output a,
+.voice-output button {
+  display: inline-block;
+  margin: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #e8f2ee;
+  color: var(--green);
+  padding: 7px 9px;
+  font: inherit;
+  font-size: 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.voice-output a.primary {
+  flex: 1;
+  background: var(--green);
+  color: #fff;
+  text-align: center;
+}
+
+.voice-output button { background: #f1f4f3; }
+.voice-output button:disabled { opacity: .5; cursor: wait; }
+
+.voice-source-preview {
+  border: 1px solid #cfe0d9;
+  border-radius: 11px;
+  padding: 9px;
+  margin: 0 0 12px;
+  background: #f4faf7;
+}
+
+.voice-source-preview video {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  border-radius: 8px;
+  background: #101513;
+}
+
+.voice-source-preview div {
+  margin-top: 8px;
+  color: var(--green);
+  font-size: 11px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+
+.voice-source-preview.demo-warning {
+  border-color: #e7b663;
+  background: #fff8e8;
+}
+
+.voice-source-preview.demo-warning div { color: #9a5a0c; }
+
+.voice-render-card .voice-field small {
+  color: #8a6a35;
+  font-size: 10px;
+  line-height: 1.5;
+  font-weight: 400;
+}

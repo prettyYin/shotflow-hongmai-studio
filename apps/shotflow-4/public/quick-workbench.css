@@ -1,0 +1,80 @@
+/* Automatic generation. Keep the old workflow and its controls intact. */
+.jc-local #addMaterial,.jc-local #materialLabel,.jc-local #materialMenu,
+.jc-local #feedClips,.jc-local #openLibrary,.jc-local #replenishFootage,
+.jc-local #importFirstBenchmark,.jc-local #productionDetails:not([open]),
+.jc-local #deliveries:has(#jcProcess:not([data-job])),
+.jc-local .production-controls:has(#jcStatus:not([hidden])[data-tone=busy]) #jcDetails{display:none}
+.jc-local #dropSource #originalLabel{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jc-local .production-header h1 small{display:none}
+.jc-local .production-controls #productionTitle{margin-bottom:20px}
+.jc-local #primarySettings{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px 14px}
+.jc-local #primarySettings .production-product{grid-template-columns:auto 1fr;align-items:center;gap:12px;margin:0;font-size:14px}
+.jc-local #primarySettings #libraryProduct{margin:0;min-width:0;text-overflow:ellipsis}
+.jc-local #jcStockLink{display:flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:600;
+  border:0;border-radius:9px;background:#faf1f5;color:#a22854;min-height:43px;padding:9px 13px;white-space:nowrap}
+.jc-local #jcStockLink:not(.needs-stock)::after{content:"";width:6px;height:6px;transform:rotate(-45deg);border-right:1.5px solid;border-bottom:1.5px solid}
+.jc-local #jcStockLink:hover{background:#f7e5ec}
+.jc-local #jcAdjust{grid-column:1/-1;border-radius:12px;background:#f8f7f9}
+.jc-local #jcAdjust>summary{width:100%;padding:16px;box-sizing:border-box;color:var(--green)}
+.jc-local #jcAdjust>summary>span:first-child{margin-right:auto;display:grid;gap:4px;color:var(--muted);font-weight:400}
+.jc-local #jcQuantity{font-size:17px;color:var(--ink)}
+.jc-local #jcAdjust.invalid #jcQuantity{color:#995400}
+.jc-local #jcFields{padding:0 16px 9px}
+.jc-local #jcFields label:has(#variantCount){display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.jc-local #jcFields #variantCount{width:80px;margin:0}
+.jc-local #jcFields #jcCounts button{border:1px solid #e7e1e7;background:#fff}
+.jc-local #jcFields #jcCounts button[aria-pressed=true]{background:#f6e6ec;border-color:#dda5ba}
+.jc-local #jcFields #jcRepeat input[type=number]{margin:0}
+.jc-local #jcDetails{border:none;padding:10px 0 0}
+.jc-local #jcDetails>summary{min-height:36px}
+.jc-local #jcDetails #jcForecast{font-size:14px;line-height:1.55}
+.jc-local #jcDetails #jcForecast.short{color:#965505}
+.jc-local .production-controls>.production-actions{margin-top:16px}
+.jc-local .production-controls>.production-actions #render{min-height:48px;font-size:16px;border-radius:11px}
+.jc-local #jcOptions{border:0;padding:14px 0 0}
+.jc-local #jcOptions>summary{justify-content:center;min-height:28px;color:#736b79}
+.jc-local #jcOptions>summary:hover{color:var(--green)}
+.jc-local #jcOptions[open]>summary{margin-bottom:11px}
+.jc-local #jcOptions #sourceSummary{border-top:1px solid var(--line);padding-top:10px}
+.jc-local #jcOptions #sourceSummary button{border:0;box-shadow:none}
+.jc-local #jcOptions .production-locks button{min-height:36px}
+.jc-local #jcOptions #jcFeeText{font-size:12px}
+.jc-local #jcOverLimit{border-top:1px solid var(--line)}
+.jc-local #jcOverLimit>summary{color:#905617;min-height:48px}
+.jc-local .jc-result-title>span[data-tone=ok]{background:#e8f6f0;color:#22684c}
+.jc-local #batchRows .jc-result-title small{font-variant-numeric:tabular-nums}
+.jc-local #batchRows .jc-result-title strong{font-size:15px}
+.jc-local #jcProcess>summary{color:var(--muted);min-height:26px}
+.jc-local #deliveries #feedClipsSave{min-height:38px;padding:8px 17px}
+@media(min-width:1021px){
+  .jingce.jc-local .production-overview{grid-template-columns:minmax(0,1.1fr) minmax(410px,1fr)}
+  .jc-local .production-player,.jc-local .production-controls{min-height:407px;box-sizing:border-box}
+  .jc-local #previewEmpty{min-height:363px}
+  .jc-local #previewEmpty #referencePlayer{height:323px;max-height:none}
+}
+@media(max-width:1020px){
+  .jingce.jc-local .production-overview{grid-template-columns:minmax(0,1fr)}
+  .jc-local #previewEmpty #referencePlayer{height:clamp(235px,38vh,425px)}
+  .jc-local #previewEmpty{min-height:0}
+  .jc-local #sourcePrompt{padding:28px 0}
+}
+@media(max-width:650px){
+  body.jingce.jc-local>main{padding:0 12px 32px}
+  .jc-local #dropSource{padding:10px;gap:8px}
+  .jc-local .production-controls,.jc-local .production-player,.jc-local #deliveries{padding:15px}
+  .jc-local #primarySettings{gap:14px 9px}
+  .jc-local #primarySettings .production-product{gap:6px}
+  .jc-local #primarySettings #libraryProduct{font-size:14px;padding:8px 6px}
+  .jc-local #jcStockLink{padding:8px;font-size:12px;min-height:40px}
+  .jc-local #jcAdjust>summary{padding:12px}
+  .jc-local #jcFields{padding:0 12px 8px}
+  .jc-local #jcLimits{font-size:12px}
+  .jc-local #jcTabs button,.jc-local #jcTabs summary{font-size:13px;padding:8px 6px}
+  .jc-local #deliveries .studio-head>div{margin-left:auto}
+  .jc-local #deliveries #jcCount{order:3;flex-basis:100%}
+  .jc-local #batchRows .studio-row{grid-template-columns:minmax(0,1fr) auto;column-gap:4px}
+  .jc-local #batchRows .jc-result-title{grid-column:1/-1}
+  .jc-local #batchRows .studio-row .jc-item:not([open]){grid-column:2;grid-row:2}
+  .jc-local #batchRows .studio-row .jc-item[open]{grid-column:1/-1}
+  .jc-local #jcPanel>div{flex-wrap:wrap}
+}
