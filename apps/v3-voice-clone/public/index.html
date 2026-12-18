@@ -30,6 +30,10 @@
         <button id="createWorkspace" type="button" title="新建独立产品工作区">＋ 新建</button>
         <button id="workspacePanelToggle" type="button" aria-expanded="false">设置 <span>▾</span></button>
       </div>
+      <div id="global-user-menu" style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;">
+        <span id="global-user-name" style="background:#fdf2f5;color:#b83b68;padding:4px 10px;border-radius:999px;font-weight:600;border:1px solid #f5d0dc;">admin</span>
+        <button id="global-logout-btn" type="button" style="padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#475569;cursor:pointer;font-size:12px;">退出登录</button>
+      </div>
       <div class="topbar-account"><span class="runtime-dot"></span><b>本地运行</b><button onclick="document.getElementById('openOutputLocation').click()">成片文件夹</button><i>镜</i></div>
     </div>
     <div class="mobile-brand"><span>镜</span><b>镜策 ShotFlow</b></div>
@@ -382,6 +386,13 @@
     var b = document.getElementById(id);
     if (b) b.addEventListener('click', hideEmbed, true);
   });
+  var logoutBtn = document.getElementById('global-logout-btn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', function () {
+      localStorage.removeItem('ks_ops_token');
+      window.location.href = 'http://127.0.0.1:3260/';
+    });
+  }
 })();
 </script>
 </body>

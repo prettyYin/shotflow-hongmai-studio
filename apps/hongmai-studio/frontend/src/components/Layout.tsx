@@ -242,129 +242,34 @@ export function Layout() {
   );
 
   return (
-    <div className="min-h-screen flex text-[var(--text-main)] relative">
+    <div className="min-h-screen flex flex-col text-[var(--text-main)] relative">
       <AuroraBackground />
 
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 z-30 border-r border-[var(--border-subtle)] bg-[var(--sidebar-bg)] backdrop-blur-xl">
-        {renderNavContent()}
-      </aside>
-
-      {/* Mobile Topbar */}
-      <div className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 px-4 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--sidebar-bg)] backdrop-blur-xl">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent-1)] to-[var(--accent-3)] flex items-center justify-center">
-            <Activity className="w-4 h-4 text-[var(--text-on-accent)]" />
-          </div>
-          <span className="font-bold text-sm text-[var(--text-main)]">红脉工坊</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {currentTourKey && (
-            <button
-              type="button"
-              onClick={handleStartTour}
-              title="新手引导"
-              aria-label="新手引导"
-              className="p-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-main)] transition cursor-pointer"
-            >
-              <Compass className="w-4 h-4 text-[var(--accent-3)]" />
-            </button>
-          )}
-          {!isPureViewer ? (
-            <>
-              <AnnouncementBell />
-              <NotificationBell />
-            </>
-          ) : (
-            <span className="px-2 py-1 rounded-full text-[10px] font-medium border badge-amber">
-              演示访客 · 只读
-            </span>
-          )}
-          <UserProfileMenu />
-          <ThemeSwitcher variant="compact" />
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-main)] cursor-pointer"
-            aria-label="打开菜单"
+      {/* Unified Top Horizontal Nav */}
+      <header className="sticky top-0 z-30 flex items-center gap-1 overflow-x-auto px-4 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--sidebar-bg)]">
+        {[...visibleMain, ...visibleAdmin].map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            className={({ isActive }) =>
+              `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors `
+            }
           >
-            <Menu className="w-5 h-5" />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="lg:hidden fixed inset-0 z-50 bg-[var(--backdrop-bg)] backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          >
-            <motion.aside
-              initial={{ x: -280 }}
-              animate={{ x: 0 }}
-              exit={{ x: -280 }}
-              transition={{ type: "spring", stiffness: 320, damping: 30 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-68 h-full bg-[var(--drawer-bg)] border-r border-[var(--border-subtle)] relative"
-            >
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                className="absolute top-4 right-4 p-1.5 rounded-lg bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
-                aria-label="关闭菜单"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              {renderNavContent(() => setMobileOpen(false))}
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {item.icon}
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </header>
 
       {/* Main Content */}
-      <main className="flex-1 lg:pl-64 pt-14 lg:pt-0 relative z-10 min-w-0">
-        <div
-          data-tour="topbar-actions"
-          className="hidden lg:flex max-w-7xl mx-auto px-8 pt-4 -mb-3 justify-end items-center gap-3"
-        >
-          {currentTourKey && (
-            <button
-              type="button"
-              onClick={handleStartTour}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)] transition cursor-pointer"
-            >
-              <Compass className="w-3.5 h-3.5 text-[var(--accent-3)]" />
-              <span>新手引导</span>
-            </button>
-          )}
-          {!isPureViewer ? (
-            <>
-              <AnnouncementBell />
-              <NotificationBell />
-            </>
-          ) : (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border badge-amber">
-              演示访客 · 只读
-            </span>
-          )}
-          <UserProfileMenu />
-        </div>
+      <main className="flex-1 relative z-10 min-w-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <Outlet />
         </div>
       </main>
 
       {mustResetPassword && <ForcePasswordResetModal />}
-      <OnboardingTour
-        open={tourOpen && !mustResetPassword}
-        pageKey={currentTourKey}
-        runId={tourRunId}
-        onClose={handleCloseTour}
-      />
     </div>
   );
 }
