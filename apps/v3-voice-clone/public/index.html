@@ -365,21 +365,21 @@
     navBench.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      showEmbed('http://127.0.0.1:3260/', navBench);
+      showEmbed('/benchmark/', navBench);
     }, true);
   }
   if (navReview) {
     navReview.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      showEmbed('http://127.0.0.1:3260/content-review-lite.html', navReview);
+      showEmbed('/content-review-lite.html', navReview);
     }, true);
   }
   if (navPackaging) {
     navPackaging.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      showEmbed('http://127.0.0.1:3260/hongmai/', navPackaging);
+      showEmbed('/hongmai/', navPackaging);
     }, true);
   }
   ['navComposer', 'navViral', 'navVoice', 'navHistory'].forEach(function (id) {

@@ -1930,6 +1930,27 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const url = new URL(req.url, 'http://127.0.0.1');
+    const p = url.pathname;
+    if (p.startsWith('/api/v1/') || p === '/hongmai' || p.startsWith('/hongmai/') || p.startsWith('/assets/')) {
+      const targetPath = p.startsWith('/hongmai') ? (p.slice(8) || '/') + url.search : url.pathname + url.search;
+      const proxyReq = http.request({ hostname: '127.0.0.1', port: 18000, path: targetPath, method: req.method, headers: { ...req.headers, host: '127.0.0.1:18000' } }, (proxyRes) => {
+        res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+        proxyRes.pipe(res);
+      });
+      proxyReq.on('error', () => { if (!res.headersSent) json(res, 502, { error: '包装操作台后端未启动' }); });
+      req.pipe(proxyReq);
+      return;
+    }
+    if (p === '/benchmark' || p.startsWith('/benchmark/') || p === '/content-review-lite.html' || p === '/content-review.html') {
+      const targetPath = p.startsWith('/benchmark') ? (p.slice(10) || '/') + url.search : url.pathname + url.search;
+      const proxyReq = http.request({ hostname: '127.0.0.1', port: 3260, path: targetPath, method: req.method, headers: { ...req.headers, host: '127.0.0.1:3260' } }, (proxyRes) => {
+        res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+        proxyRes.pipe(res);
+      });
+      proxyReq.on('error', () => { if (!res.headersSent) json(res, 502, { error: '对标/预审服务未启动' }); });
+      req.pipe(proxyReq);
+      return;
+    }
     if (url.pathname === '/api/network' && req.method === 'GET') {
       return json(res, 200, { urls: localAccessUrls(), local: `http://127.0.0.1:${server.address().port}` });
     }
