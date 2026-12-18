@@ -644,7 +644,7 @@ async function analyzeBenchmark(file,context=workflowContext()) {
   const current=savedBenchmark(workspace);
   const currentFingerprint=current?.benchmark.sourceFingerprint||current?.report?.sourceFingerprint;
   const saved=sourceFingerprint===currentFingerprint?current:state.savedBenchmarks?.[workspace]?.[sourceFingerprint];
-  if(saved){
+  if(saved && (saved.benchmark?.segments?.length || !fs.existsSync(WHISPER_BIN) || !fs.existsSync(WHISPER_MODEL))){
     const analysis={...saved.benchmark,path:target,name:path.basename(target),sourceFingerprint,fileStamp};
     storeBenchmark(workspace,analysis,saved.report,saved.draft);
     await updateSavedContinuity(analysis,workspace).catch(()=>{});
