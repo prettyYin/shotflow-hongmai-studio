@@ -19,7 +19,7 @@
 <body>
   <aside>
     <div class="brand"><span>镜</span><div><b>镜策 ShotFlow</b><small>智能视频裂变工作台</small></div></div>
-    <nav><button class="active" id="navComposer">素材重组</button><button id="navViral">一键爆款</button><button id="navBenchmark">对标智能裂变</button><button id="navReview">内容预审修复 <i class="new-badge">新</i></button><button id="navVoice">智能口播</button><button id="navHistory">历史任务 <i id="navHistoryCount">0</i></button></nav>
+    <nav><button class="active" id="navComposer">素材重组</button><button id="navViral">一键爆款</button><button id="navBenchmark">对标智能裂变</button><button id="navReview">内容预审修复 <i class="new-badge">新</i></button><button id="navVoice">智能口播</button><button id="navPackaging">包装操作台</button><button id="navHistory">历史任务 <i id="navHistoryCount">0</i></button></nav>
     <div class="local">本地工作台<span id="sideNetworkUrl">正在获取本机地址…</span></div>
   </aside>
   <main>
@@ -315,22 +315,27 @@
   <input id="viralUploadInput" type="file" accept="video/*,.mkv,.m4v" multiple hidden>
   <input id="normalUploadInput" type="file" accept="video/*,.mkv,.m4v" multiple hidden>
   <script src="./app.js?v=5.4.1-1218"></script>
+<style>
+  main.sf-embed-active > *:not(.app-topbar):not(#sf-embed-wrap) { display: none !important; }
+</style>
 <script>
 (function () {
   var navBench = document.getElementById('navBenchmark');
   var navReview = document.getElementById('navReview');
+  var navPackaging = document.getElementById('navPackaging');
   var main = document.querySelector('main');
   if (!main) return;
   var embedWrap = null;
   var embedFrame = null;
 
-  function showEmbed(url, activeBtn) {
-    Array.from(main.children).forEach(function (el) {
-      if (el.id !== 'sf-embed-wrap' && !el.classList.contains('app-topbar')) {
-        el.dataset.prevDisplay = el.style.display || '';
-        el.style.display = 'none';
-      }
+  function clearEmbedActive() {
+    [navBench, navReview, navPackaging].forEach(function (b) {
+      if (b) b.classList.remove('active');
     });
+  }
+
+  function showEmbed(url, activeBtn) {
+    main.classList.add('sf-embed-active');
     if (!embedWrap) {
       embedWrap = document.createElement('div');
       embedWrap.id = 'sf-embed-wrap';
@@ -347,13 +352,9 @@
   }
 
   function hideEmbed() {
+    main.classList.remove('sf-embed-active');
     if (embedWrap) embedWrap.style.display = 'none';
-    Array.from(main.children).forEach(function (el) {
-      if (el.id !== 'sf-embed-wrap' && !el.classList.contains('app-topbar') && el.dataset.prevDisplay !== undefined) {
-        el.style.display = el.dataset.prevDisplay;
-        delete el.dataset.prevDisplay;
-      }
-    });
+    clearEmbedActive();
   }
 
   if (navBench) {
@@ -368,6 +369,13 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       showEmbed('http://127.0.0.1:3260/content-review-lite.html', navReview);
+    }, true);
+  }
+  if (navPackaging) {
+    navPackaging.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showEmbed('http://127.0.0.1:3260/hongmai/', navPackaging);
     }, true);
   }
   ['navComposer', 'navViral', 'navVoice', 'navHistory'].forEach(function (id) {
