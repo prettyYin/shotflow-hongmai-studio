@@ -1942,7 +1942,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const ref = req.headers.referer || '';
-    if (p === '/benchmark' || p.startsWith('/benchmark/') || p.startsWith('/content-review') || p === '/auth-gate.js' || ((p.startsWith('/api/') && !p.startsWith('/api/v1/')) && (ref.includes('/content-review') || ref.includes('/benchmark'))) || ((p.endsWith('.css') || p.endsWith('.js')) && !fs.existsSync(path.join(__dirname, 'public', p)))) {
+    if (p === '/benchmark' || p.startsWith('/benchmark/') || p.startsWith('/content-review') || p === '/auth-gate.js' || p.startsWith('/api/library/') || p === '/api/media' || p.startsWith('/api/mediakit/') || ((p.startsWith('/api/') && !p.startsWith('/api/v1/')) && (ref.includes('/content-review') || ref.includes('/benchmark'))) || ((p.endsWith('.css') || p.endsWith('.js')) && !fs.existsSync(path.join(__dirname, 'public', p)))) {
       const targetPath = p.startsWith('/benchmark') ? (p.slice(10) || '/') + url.search : url.pathname + url.search;
       const proxyReq = http.request({ hostname: '127.0.0.1', port: 3260, path: targetPath, method: req.method, headers: { ...req.headers, host: '127.0.0.1:3260' } }, (proxyRes) => {
         res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
