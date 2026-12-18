@@ -109,14 +109,27 @@ window.addEventListener('DOMContentLoaded', function () {
     var keep = ['生成视频', '我的成片', '素材库'];
     document.querySelectorAll('header, .ph-topbar, .studio-topbar, nav').forEach(function (bar) {
       if (bar.textContent && bar.textContent.indexOf('生成视频') !== -1) {
-        var h1 = document.createElement('h1');
-        h1.textContent = '对标智能裂变';
-        h1.style.cssText = 'font-size:24px;font-weight:700;color:#0f172a;margin:12px 0 8px 20px;';
-        if (bar.parentElement) bar.parentElement.insertBefore(h1, bar);
+        var hdr = document.createElement('div');
+        hdr.style.cssText = 'margin:12px 0 8px 20px;';
+        hdr.innerHTML = '<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">BENCHMARK FISSION · V3.0</div><h1 style="font-size:24px;font-weight:700;color:#0f172a;margin:0;">对标智能裂变</h1>';
+        if (bar.parentElement) bar.parentElement.insertBefore(hdr, bar);
         Array.from(bar.children).forEach(function (ch) {
           var t = (ch.textContent || '').trim();
-          if (!keep.some(function (k) { return t.indexOf(k) !== -1; })) {
-            ch.style.display = 'none';
+          var isKeep = (t === '生成视频' || t === '我的成片' || t === '素材库');
+          if (!isKeep) {
+            if (ch.querySelector && (ch.querySelector('button') || ch.children.length > 0)) {
+              Array.from(ch.children).forEach(function (sub) {
+                var st = (sub.textContent || '').trim();
+                if (st !== '生成视频' && st !== '我的成片' && st !== '素材库') {
+                  sub.style.display = 'none';
+                }
+              });
+              if (!ch.textContent.includes('生成视频') && !ch.textContent.includes('我的成片') && !ch.textContent.includes('素材库')) {
+                ch.style.display = 'none';
+              }
+            } else {
+              ch.style.display = 'none';
+            }
           }
         });
       }

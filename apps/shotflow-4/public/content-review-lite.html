@@ -87,10 +87,10 @@ window.addEventListener('DOMContentLoaded', function () {
   var brand = document.querySelector('.brand');
   if (brand && brand.parentElement) {
     var bar = brand.parentElement;
-    var h1 = document.createElement('h1');
-    h1.textContent = '内容预审修复';
-    h1.style.cssText = 'font-size:24px;font-weight:700;color:#0f172a;margin:12px 0 8px 20px;';
-    bar.parentElement.insertBefore(h1, bar);
+    var hdr = document.createElement('div');
+    hdr.style.cssText = 'margin:12px 0 8px 20px;';
+    hdr.innerHTML = '<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">CONTENT REVIEW · V3.0</div><h1 style="font-size:24px;font-weight:700;color:#0f172a;margin:0;">内容预审修复</h1>';
+    bar.parentElement.insertBefore(hdr, bar);
     bar.style.display = 'none';
   }
   document.documentElement.style.visibility = 'visible';
