@@ -82,5 +82,18 @@
 <section class="lite-card sentence-panel" id="comparePanel" hidden><h2>修改前后对比</h2><p id="listenExplanation"></p><label>修改时段 <select id="compareRange"></select></label> <button type="button" class="primary" id="comparePlay">播放修改前后</button><p role="status" id="compareLabel"></p><video id="compareVideo" playsinline style="display:block;max-height:450px;max-width:100%;margin:auto"></video></section><section class="lite-card sentence-panel"><h2>成片复检</h2><button id="recheckOutput" class="ghost" disabled>识别导出的 MP4 并核对</button><pre style="white-space:pre-wrap" id="recheckStatus" role="status"></pre></section></main>
   <div id="toast"></div>
   <script src="review-focus.js?v=1216focus3"></script><script src="review-check.js?v=1216focus3"></script><script src="desk.js?v=1216focus3"></script><script src="review-rules.js?v=1216focus3"></script><script src="review-timeline-ui.js?v=1216focus3"></script><script src="content-review-lite.js?v=1216focus3"></script>
-<script src="review-fit.js?v=1216focus3"></script><script src="quality.js?v=1216focus3"></script><script src="review-listen.js?v=1216focus3"></script><script src="review-infilm.js?v=1216focus3"></script><script src="review-actions.js?v=1216focus3"></script><script src="review-workflow.js?v=1216focus3"></script><script src="softmask-review.js?v=1216h"></script><script src="review-evidence.js?v=1216focus3"></script><script src="review-hints.js?v=1216focus3"></script><script src="review-hub.js?v=1216focus3"></script><script src="review-platform.js?v=1216focus3"></script><script src="qc-entry.js"></script><script src="review-feedback.js?v=1216focus3"></script><script src="review-recent.js?v=1216focus3"></script><script src="xt-repair.js?v=0.3.0"></script><script src="xt-board.js?v=0.3.0"></script></body>
+<script src="review-fit.js?v=1216focus3"></script><script src="quality.js?v=1216focus3"></script><script src="review-listen.js?v=1216focus3"></script><script src="review-infilm.js?v=1216focus3"></script><script src="review-actions.js?v=1216focus3"></script><script src="review-workflow.js?v=1216focus3"></script><script src="softmask-review.js?v=1216h"></script><script src="review-evidence.js?v=1216focus3"></script><script src="review-hints.js?v=1216focus3"></script><script src="review-hub.js?v=1216focus3"></script><script src="review-platform.js?v=1216focus3"></script><script src="qc-entry.js"></script><script src="review-feedback.js?v=1216focus3"></script><script src="review-recent.js?v=1216focus3"></script><script src="xt-repair.js?v=0.3.0"></script><script src="xt-board.js?v=0.3.0"></script><script>
+window.addEventListener('DOMContentLoaded', function () {
+  var brand = document.querySelector('.brand');
+  if (brand && brand.parentElement) {
+    var bar = brand.parentElement;
+    var h1 = document.createElement('h1');
+    h1.textContent = '内容预审修复';
+    h1.style.cssText = 'font-size:24px;font-weight:700;color:#0f172a;margin:12px 0 8px 20px;';
+    bar.parentElement.insertBefore(h1, bar);
+    bar.style.display = 'none';
+  }
+});
+</script>
+</body>
 </html>

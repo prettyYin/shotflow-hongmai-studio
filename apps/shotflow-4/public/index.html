@@ -103,4 +103,25 @@
   </div>
   <div id="historyOutput"></div>
 </dialog>
-<div id="toast"></div><script src="original-locks.js?v=11"></script><script src="delivery.js?v=16"></script><script src="replacement-budget.js?v=3"></script><script src="plan-preview.js?v=1"></script><script src="whole-library.js?v=4"></script><script src="framework-ui.js?v=12.3.0"></script><script src="app.js?v=12.3.0"></script><script src="recognition-roi.js?v=1"></script><script src="recognition-sync.js?v=5"></script><script src="recognition-ui.js?v=6"></script><script src="story-groups.js?v=10"></script><script src="story-groups-ui.js?v=17"></script><script src="storyboard-ai-ui.js?v=10"></script><script src="match-trial.js?v=12.3.0"></script><script src="mediakit-ui.js?v=8"></script><script src="finished-materials-ui.js?v=12.3.0"></script><link rel="stylesheet" href="ph-studio.css?v=103"><script src="ph-studio.js?v=11"></script><script src="studio.js?v=12.3.0"></script><link rel="stylesheet" href="workbench.css?v=20"><script src="result-ui.js?v=12.3.0"></script><script src="output-actions.js?v=12.3.0"></script><script src="source-ranges-ui.js?v=7"></script><script src="shortfall.js?v=2"></script><script src="stock-ui.js?v=12.3.0"></script><link rel="stylesheet" href="quick-workbench.css?v=12.3.0"><script src="quick-workbench.js?v=12.3.0"></script><script src="workbench.js?v=12.3.0"></script></body></html>
+<div id="toast"></div><script src="original-locks.js?v=11"></script><script src="delivery.js?v=16"></script><script src="replacement-budget.js?v=3"></script><script src="plan-preview.js?v=1"></script><script src="whole-library.js?v=4"></script><script src="framework-ui.js?v=12.3.0"></script><script src="app.js?v=12.3.0"></script><script src="recognition-roi.js?v=1"></script><script src="recognition-sync.js?v=5"></script><script src="recognition-ui.js?v=6"></script><script src="story-groups.js?v=10"></script><script src="story-groups-ui.js?v=17"></script><script src="storyboard-ai-ui.js?v=10"></script><script src="match-trial.js?v=12.3.0"></script><script src="mediakit-ui.js?v=8"></script><script src="finished-materials-ui.js?v=12.3.0"></script><link rel="stylesheet" href="ph-studio.css?v=103"><script src="ph-studio.js?v=11"></script><script src="studio.js?v=12.3.0"></script><link rel="stylesheet" href="workbench.css?v=20"><script src="result-ui.js?v=12.3.0"></script><script src="output-actions.js?v=12.3.0"></script><script src="source-ranges-ui.js?v=7"></script><script src="shortfall.js?v=2"></script><script src="stock-ui.js?v=12.3.0"></script><link rel="stylesheet" href="quick-workbench.css?v=12.3.0"><script src="quick-workbench.js?v=12.3.0"></script><script src="workbench.js?v=12.3.0"></script><script>
+window.addEventListener('DOMContentLoaded', function () {
+  setTimeout(function () {
+    var keep = ['生成视频', '我的成片', '素材库'];
+    document.querySelectorAll('header, .ph-topbar, .studio-topbar, nav').forEach(function (bar) {
+      if (bar.textContent && bar.textContent.indexOf('生成视频') !== -1) {
+        var h1 = document.createElement('h1');
+        h1.textContent = '对标智能裂变';
+        h1.style.cssText = 'font-size:24px;font-weight:700;color:#0f172a;margin:12px 0 8px 20px;';
+        if (bar.parentElement) bar.parentElement.insertBefore(h1, bar);
+        Array.from(bar.children).forEach(function (ch) {
+          var t = (ch.textContent || '').trim();
+          if (!keep.some(function (k) { return t.indexOf(k) !== -1; })) {
+            ch.style.display = 'none';
+          }
+        });
+      }
+    });
+  }, 150);
+});
+</script>
+</body></html>
